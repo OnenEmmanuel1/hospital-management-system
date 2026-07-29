@@ -1,0 +1,303 @@
+<%- include('../partials/header') %>
+
+<% const roleLower = (user.role || '').toLowerCase(); %>
+
+<div class="hms-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'appointments' }) %>
+    
+    <main class="hms-main-panel">
+        <%- include('../partials/navbar') %>
+
+        <% if (error) { %>
+            <div class="hms-alert hms-alert-danger">
+                <span>⚠️</span>
+                <span><%= error %></span>
+            </div>
+        <% } %>
+        <% if (success) { %>
+            <div class="hms-alert hms-alert-success">
+                <span>✅</span>
+                <span><%= success %></span>
+            </div>
+        <% } %>
+
+        <div class="hms-card">
+            <div class="hms-card-header" style="border-bottom:none;margin-bottom:0;">
+                <h2 class="hms-card-title">
+                    <%= roleLower === 'patient' ? 'My Upcoming Consultation Log' : 'Manage Consultation Schedules' %>
+                </h2>
+                
+                <% if (roleLower === 'admin' || roleLower === 'patient') { %>
+                    <button class="hms-btn hms-btn-primary hms-btn-sm" data-open-modal="hms-book-appointment-modal">
+                        📅 Book Appointment Slot
+                    </button>
+                <% } %>
+            </div>
+            
+            <div class="hms-table-container">
+                <% if (appointments && appointments.length > 0) { %>
+                    <table class="hms-table">
+                        <thead>
+                            <tr>
+                                <th>Queue Pos</th>
+                                <th><%= roleLower === 'patient' ? 'Doctor Assigned' : 'Patient Name' %></th>
+                                <% if (roleLower !== 'patient') { %>
+                                    <th>Doctor Assigned</th>
+                                <% } %>
+                                <th>Scheduled Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% appointments.forEach(app => { %>
+                                <tr>
+                                    <td>
+                                        <% if (app.status !== 'Cancelled' && app.status !== 'Completed') { %>
+                                            <div class="hms-queue-indicator" style="padding:4px 8px;margin:0;width:fit-content;">
+                                                <span class="hms-queue-number" style="font-size:1.1rem;">#<%= app.queue_position %></span>
+                                            </div>
+                                        <% } else { %>
+                                            <span style="color:var(--hms-color-text-muted);">-</span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <strong>
+                                            <%= roleLower === 'patient' ? `Dr. ${app.doctor_name}` : app.patient_name %>
+                                        </strong>
+                                    </td>
+                                    <% if (roleLower !== 'patient') { %>
+                                        <td>Dr. <%= app.doctor_name %></td>
+                                    <% } %>
+                                    <td><%= new Date(app.scheduled_at).toLocaleString() %></td>
+                                    <td>
+                                        <span class="hms-badge hms-<%= app.status.toLowerCase() %>"><%= app.status %></span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:4px;">
+                                            <% if (app.status === 'Pending' || app.status === 'Confirmed') { %>
+                                                <% if (roleLower === 'doctor_nurse') { %>
+                                                    <button class="hms-btn hms-btn-success hms-btn-sm" 
+                                                            onclick="openRecordForm(<%= app.patient_id %>, <%= app.id %>, '<%= app.patient_name %>')">
+                                                        Treat Patient
+                                                    </button>
+                                                <% } %>
+                                                
+                                                <% if (roleLower === 'admin' || roleLower === 'doctor_nurse') { %>
+                                                    <button class="hms-btn hms-btn-secondary hms-btn-sm" 
+                                                            onclick="openRescheduleForm(<%= app.id %>, <%= app.doctor_id %>, '<%= app.scheduled_at %>', 'Dr. <%= app.doctor_name %>')">
+                                                        🕒 Reschedule
+                                                    </button>
+                                                <% } %>
+                                                
+                                                <button class="hms-btn hms-btn-danger hms-btn-sm" onclick="cancelAppointment(<%= app.id %>)">
+                                                    ✕ Cancel
+                                                </button>
+                                            <% } %>
+                                            
+                                            <% if (app.status === 'Completed' && roleLower === 'admin') { %>
+                                                <button class="hms-btn hms-btn-success hms-btn-sm" onclick="openBillingForm(<%= app.patient_id %>, <%= app.id %>, '<%= app.patient_name %>')">
+                                                    💳 Generate Invoice
+                                                </button>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <p style="color:var(--hms-color-text-muted);font-size:0.9rem;padding:24px;">No appointments found.</p>
+                <% } %>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ==========================================
+     MODALS
+     ========================================== -->
+
+<!-- Modal: Reschedule Slot -->
+<div class="hms-modal-backdrop" id="hms-reschedule-modal">
+    <div class="hms-modal">
+        <div class="hms-modal-header">
+            <h3 class="hms-modal-title">Reschedule Appointment Slot</h3>
+            <button class="hms-modal-close" data-close-modal>✕</button>
+        </div>
+        <input type="hidden" id="resched-app-id">
+        <input type="hidden" id="resched-doc-id">
+        
+        <div style="background-color:var(--hms-color-bg-canvas);padding:12px;border-radius:var(--hms-radius-sm);margin-bottom:20px;font-size:0.875rem;">
+            <span>Rescheduling with:</span>
+            <strong id="resched-doctor-name-display" style="display:block;color:var(--hms-color-text-main);">Doctor Name</strong>
+        </div>
+
+        <div class="hms-form-group">
+            <label class="hms-label" for="resched-time">New Date & Time Slot</label>
+            <input class="hms-input" type="datetime-local" id="resched-time" required>
+        </div>
+
+        <div class="hms-modal-footer">
+            <button type="button" class="hms-btn hms-btn-secondary" data-close-modal>Cancel</button>
+            <button type="button" class="hms-btn hms-btn-primary" onclick="submitReschedule()">Confirm New Slot</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Book Appointment -->
+<% if (roleLower === 'admin' || roleLower === 'patient') { %>
+<div class="hms-modal-backdrop" id="hms-book-appointment-modal">
+    <div class="hms-modal">
+        <div class="hms-modal-header">
+            <h3 class="hms-modal-title">Book Consultation Slot</h3>
+            <button class="hms-modal-close" data-close-modal>✕</button>
+        </div>
+        <form id="hms-book-appointment-form">
+            <% if (roleLower !== 'patient') { %>
+                <div class="hms-form-group">
+                    <label class="hms-label" for="appPatientId">Select Patient</label>
+                    <select class="hms-select" id="appPatientId" name="appPatientId" required>
+                        <option value="">-- Choose Patient --</option>
+                        <% patients.forEach(p => { %>
+                            <option value="<%= p.id %>" <%= (query && query.patient_id && String(query.patient_id) === String(p.id)) ? 'selected' : '' %>><%= p.name %> (ID: <%= p.patient_unique_id %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+            <% } %>
+            
+            <div class="hms-form-group">
+                <label class="hms-label" for="appDoctorId">Assign Doctor</label>
+                <select class="hms-select" id="appDoctorId" name="appDoctorId" required>
+                    <option value="">-- Choose Doctor --</option>
+                    <% doctors.forEach(d => { %>
+                        <option value="<%= d.id %>">Dr. <%= d.name %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label" for="appScheduledAt">Scheduled Date & Time Slot</label>
+                <input class="hms-input" type="datetime-local" id="appScheduledAt" name="appScheduledAt" required>
+            </div>
+
+            <div class="hms-modal-footer">
+                <button type="button" class="hms-btn hms-btn-secondary" data-close-modal>Cancel</button>
+                <button type="submit" class="hms-btn hms-btn-primary">Reserve Appointment</button>
+            </div>
+        </form>
+    </div>
+</div>
+<% } %>
+
+<!-- Modal: Treat Patient (Doctor perspective) -->
+<% if (roleLower === 'doctor_nurse') { %>
+<div class="hms-modal-backdrop" id="hms-add-record-modal">
+    <div class="hms-modal">
+        <div class="hms-modal-header">
+            <h3 class="hms-modal-title">Clinical Record Intake</h3>
+            <button class="hms-modal-close" data-close-modal>✕</button>
+        </div>
+        <form id="hms-add-record-form">
+            <input type="hidden" id="recPatientId" name="recPatientId">
+            <input type="hidden" id="recAppointmentId" name="recAppointmentId">
+            
+            <div style="background-color:var(--hms-color-primary-light);padding:12px;border-radius:var(--hms-radius-sm);margin-bottom:20px;">
+                <span style="font-size:0.85rem;color:var(--hms-color-text-muted);">Treating Patient:</span>
+                <strong id="rec-patient-name-display" style="display:block;font-size:1.05rem;color:var(--hms-color-primary);">John Doe</strong>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label" for="recDiagnosis">Clinical Diagnosis</label>
+                <textarea class="hms-textarea" id="recDiagnosis" required placeholder="e.g. Chronic seasonal bronchitis / Acute sinusitis"></textarea>
+            </div>
+            
+            <div class="hms-form-group">
+                <label class="hms-label" for="recPrescription">Prescribed Medication (Rx)</label>
+                <textarea class="hms-textarea" id="recPrescription" required placeholder="e.g. Amoxicillin 500mg (3x daily for 7 days)"></textarea>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label" for="recNotes">Progress Notes</label>
+                <textarea class="hms-textarea" id="recNotes" placeholder="Additional treatment instructions or follow-up details"></textarea>
+            </div>
+
+            <div class="hms-modal-footer">
+                <button type="button" class="hms-btn hms-btn-secondary" data-close-modal>Cancel</button>
+                <button type="submit" class="hms-btn hms-btn-success">Finalize Visit & Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+<% } %>
+
+<!-- Modal: Generate Itemized Billing Invoices -->
+<% if (roleLower === 'admin') { %>
+<div class="hms-modal-backdrop" id="hms-generate-billing-modal">
+    <div class="hms-modal">
+        <div class="hms-modal-header">
+            <h3 class="hms-modal-title">Create Itemized Invoice</h3>
+            <button class="hms-modal-close" data-close-modal>✕</button>
+        </div>
+        <form id="hms-generate-billing-form">
+            <input type="hidden" id="billPatientId">
+            <input type="hidden" id="billAppointmentId">
+            
+            <div style="background-color:var(--hms-color-primary-light);padding:12px;border-radius:var(--hms-radius-sm);margin-bottom:20px;">
+                <span style="font-size:0.85rem;color:var(--hms-color-text-muted);">Invoicing Patient:</span>
+                <strong id="bill-patient-name-display" style="display:block;font-size:1.05rem;color:var(--hms-color-primary);">Patient Name</strong>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label">Itemized Clinic Fees</label>
+                <div id="hms-itemized-services">
+                    <!-- Dynamic service rows added here by script -->
+                </div>
+                <button type="button" class="hms-btn hms-btn-secondary hms-btn-sm" id="hms-add-service-btn" style="margin-top: 8px;">
+                    ➕ Add Charge Item
+                </button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background-color:var(--hms-color-bg-canvas);border-radius:var(--hms-radius-md);margin-top:20px;">
+                <span style="font-weight:600;">Total Calculated Invoice Due:</span>
+                <span style="font-size:1.25rem;font-weight:700;color:var(--hms-color-text-main);">$<span id="hms-invoice-total-display">0.00</span></span>
+            </div>
+
+            <div class="hms-modal-footer">
+                <button type="button" class="hms-btn hms-btn-secondary" data-close-modal>Cancel</button>
+                <button type="submit" class="hms-btn hms-btn-success">Finalize Invoice</button>
+            </div>
+        </form>
+    </div>
+</div>
+<% } %>
+
+<!-- Reusable Continue Session Modal (Prompt "Continue Session?") -->
+<div class="hms-modal-backdrop" id="hms-continue-session-modal">
+    <div class="hms-modal" style="max-width: 400px; text-align: center;">
+        <div class="hms-modal-header" style="justify-content: center; border-bottom: none; margin-bottom: 12px;">
+            <h3 class="hms-modal-title" id="continue-session-title">Action Successful</h3>
+        </div>
+        <p style="font-size: 0.95rem; margin-bottom: 24px; color: var(--hms-color-text-muted);" id="continue-session-message">
+            Your action was processed. Do you wish to continue your session?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button class="hms-btn hms-btn-secondary" id="hms-continue-no-btn">No, Logout</button>
+            <button class="hms-btn hms-btn-primary" id="hms-continue-yes-btn">Yes, Continue</button>
+        </div>
+    </div>
+</div>
+
+<!-- Auto-open book appointment if prefilled patient_id parameter is found -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const prefilledPatient = urlParams.get('patient_id');
+    if (prefilledPatient && document.getElementById('appPatientId')) {
+        document.getElementById('appPatientId').value = prefilledPatient;
+        openModal('hms-book-appointment-modal');
+    }
+});
+</script>
+
+<%- include('../partials/footer') %>

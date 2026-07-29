@@ -1,0 +1,278 @@
+<%- include('../partials/header') %>
+
+<% const roleLower = (user.role || '').toLowerCase(); %>
+
+<div class="hms-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'billing' }) %>
+    
+    <main class="hms-main-panel">
+        <%- include('../partials/navbar') %>
+
+        <% if (error) { %>
+            <div class="hms-alert hms-alert-danger">
+                <span>⚠️</span>
+                <span><%= error %></span>
+            </div>
+        <% } %>
+        <% if (success) { %>
+            <div class="hms-alert hms-alert-success">
+                <span>✅</span>
+                <span><%= success %></span>
+            </div>
+        <% } %>
+
+        <!-- Unbilled Completed Appointments Section (Admin only) -->
+        <% if (roleLower === 'admin' && typeof unbilledAppointments !== 'undefined' && unbilledAppointments.length > 0) { %>
+            <div class="hms-card" style="border-left: 4px solid var(--hms-color-warning);">
+                <div class="hms-card-header" style="margin-bottom: 12px; padding-bottom: 6px;">
+                    <h2 class="hms-card-title" style="font-size: 1.05rem;">Unbilled Completed Appointments</h2>
+                </div>
+                <div class="hms-table-container">
+                    <table class="hms-table">
+                        <thead>
+                            <tr>
+                                <th>Appointment Ref</th>
+                                <th>Patient Name</th>
+                                <th>Patient ID</th>
+                                <th>Completed At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% unbilledAppointments.forEach(app => { %>
+                                <tr>
+                                    <td><code><%= app.reference_number %></code></td>
+                                    <td><strong><%= app.patient_name %></strong></td>
+                                    <td><code><%= app.patient_unique_id %></code></td>
+                                    <td><%= new Date(app.scheduled_at).toLocaleString() %></td>
+                                    <td>
+                                        <button class="hms-btn hms-btn-primary hms-btn-sm" 
+                                                onclick="openBillingForm(<%= app.patient_id %>, <%= app.id %>, '<%= app.patient_name %>')">
+                                            💳 Generate Invoice
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <% } %>
+
+        <div class="hms-card">
+            <div class="hms-card-header">
+                <h2 class="hms-card-title">Patient Invoice Ledger</h2>
+            </div>
+            <div class="hms-table-container">
+                <% if (billing && billing.length > 0) { %>
+                    <table class="hms-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice ID</th>
+                                <th>Appointment Ref</th>
+                                <th>Patient Name</th>
+                                <th>Visit Date</th>
+                                <th>Amount Due</th>
+                                <th>Payment Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% billing.forEach(bill => { %>
+                                <tr>
+                                    <td><strong>#<%= bill.id %></strong></td>
+                                    <td><code><%= bill.reference_number %></code></td>
+                                    <td><strong><%= bill.patient_name || user.name %></strong> (<code><%= bill.patient_unique_id %></code>)</td>
+                                    <td><%= new Date(bill.scheduled_at).toLocaleDateString() %></td>
+                                    <td style="font-weight:600;">$<%= Number(bill.total_amount).toFixed(2) %></td>
+                                    <td>
+                                        <span class="hms-badge <%= bill.status === 'paid' ? 'hms-completed' : 'hms-pending' %>">
+                                            <%= bill.status %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:4px;">
+                                            <% if (bill.status === 'outstanding') { %>
+                                                <% if (roleLower === 'admin') { %>
+                                                    <button class="hms-btn hms-btn-success hms-btn-sm" onclick="recordPayment(<%= bill.id %>)">
+                                                        ✓ Clear Invoice
+                                                    </button>
+                                                <% } else { %>
+                                                    <span style="color:var(--hms-color-danger-hover);font-weight:600;font-size:0.85rem;">Outstanding</span>
+                                                <% } %>
+                                            <% } else { %>
+                                                <button class="hms-btn hms-btn-secondary hms-btn-sm" onclick="printReceipt(<%= bill.id %>, '<%= bill.patient_name %>', '<%= bill.patient_unique_id %>', '<%= bill.reference_number %>', '<%= new Date(bill.scheduled_at).toLocaleDateString() %>', '<%= bill.total_amount %>', '<%= bill.itemized_charges ? JSON.stringify(bill.itemized_charges).replace(/'/g, '&#39;') : '[]' %>')">
+                                                    🖨️ View Receipt
+                                                </button>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <p style="color:var(--hms-color-text-muted);font-size:0.9rem;padding:24px;">No billing invoices found.</p>
+                <% } %>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ==========================================
+     MODALS
+     ========================================== -->
+
+<!-- Modal: Generate Itemized Billing Invoices (Admin only) -->
+<% if (roleLower === 'admin') { %>
+<div class="hms-modal-backdrop" id="hms-generate-billing-modal">
+    <div class="hms-modal">
+        <div class="hms-modal-header">
+            <h3 class="hms-modal-title">Create Itemized Invoice</h3>
+            <button class="hms-modal-close" data-close-modal>✕</button>
+        </div>
+        <form id="hms-generate-billing-form">
+            <input type="hidden" id="billPatientId">
+            <input type="hidden" id="billAppointmentId">
+            
+            <div style="background-color:var(--hms-color-primary-light);padding:12px;border-radius:var(--hms-radius-sm);margin-bottom:20px;">
+                <span style="font-size:0.85rem;color:var(--hms-color-text-muted);">Invoicing Patient:</span>
+                <strong id="bill-patient-name-display" style="display:block;font-size:1.05rem;color:var(--hms-color-primary);">Patient Name</strong>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label">Itemized Clinic Fees</label>
+                <div id="hms-itemized-services">
+                    <!-- Dynamic service rows added here by script -->
+                </div>
+                <button type="button" class="hms-btn hms-btn-secondary hms-btn-sm" id="hms-add-service-btn" style="margin-top: 8px;">
+                    ➕ Add Charge Item
+                </button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background-color:var(--hms-color-bg-canvas);border-radius:var(--hms-radius-md);margin-top:20px;">
+                <span style="font-weight:600;">Total Calculated Invoice Due:</span>
+                <span style="font-size:1.25rem;font-weight:700;color:var(--hms-color-text-main);">$<span id="hms-invoice-total-display">0.00</span></span>
+            </div>
+
+            <div class="hms-modal-footer">
+                <button type="button" class="hms-btn hms-btn-secondary" data-close-modal>Cancel</button>
+                <button type="submit" class="hms-btn hms-btn-success">Finalize Invoice</button>
+            </div>
+        </form>
+    </div>
+</div>
+<% } %>
+
+<!-- Modal: Printable Receipt Viewer -->
+<div class="hms-modal-backdrop" id="hms-receipt-modal">
+    <div class="hms-modal" style="max-width: 500px;">
+        <div class="hms-modal-header">
+            <h3 class="hms-modal-title">Clinical Payment Receipt</h3>
+            <button class="hms-modal-close" data-close-modal>✕</button>
+        </div>
+        <div id="hms-receipt-print-area" style="font-family:'Courier New', monospace; padding: 20px; border: 1px dashed var(--hms-color-border); background-color: #fff; line-height: 1.4; font-size: 0.9rem;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 1.4rem;">HMSCare Clinic Ledger</h2>
+                <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: var(--hms-color-text-muted);">Payment Cleared & Confirmed</p>
+            </div>
+            
+            <hr style="border-top: 1px dashed var(--hms-color-border); margin: 12px 0;">
+            
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                <tr>
+                    <td style="padding: 4px 0;"><strong>Invoice ID:</strong></td>
+                    <td style="text-align: right;" id="receipt-id">#10001</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0;"><strong>Patient:</strong></td>
+                    <td style="text-align: right;" id="receipt-patient-name">John Doe</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0;"><strong>Patient Unique ID:</strong></td>
+                    <td style="text-align: right;" id="receipt-patient-unique-id">PAT-10001</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0;"><strong>Appointment Ref:</strong></td>
+                    <td style="text-align: right;" id="receipt-appointment-ref">APT-10001</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0;"><strong>Encounter Date:</strong></td>
+                    <td style="text-align: right;" id="receipt-date">2026-07-15</td>
+                </tr>
+            </table>
+            
+            <hr style="border-top: 1px dashed var(--hms-color-border); margin: 12px 0;">
+            
+            <div style="font-weight: bold; margin-bottom: 8px;">ITEMIZED SERVICES:</div>
+            <div id="receipt-items-list" style="font-size: 0.85rem;">
+                <!-- Populated dynamically -->
+            </div>
+            
+            <hr style="border-top: 1px dashed var(--hms-color-border); margin: 12px 0;">
+            
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1rem; margin-top: 8px;">
+                <span>TOTAL AMOUNT PAID:</span>
+                <span id="receipt-total-paid">$150.00</span>
+            </div>
+        </div>
+        <div class="hms-modal-footer">
+            <button type="button" class="hms-btn hms-btn-secondary" data-close-modal>Close</button>
+            <button type="button" class="hms-btn hms-btn-primary" onclick="window.print()">🖨️ Print Receipt</button>
+        </div>
+    </div>
+</div>
+
+<!-- Reusable Continue Session Modal (Prompt "Continue Session?") -->
+<div class="hms-modal-backdrop" id="hms-continue-session-modal">
+    <div class="hms-modal" style="max-width: 400px; text-align: center;">
+        <div class="hms-modal-header" style="justify-content: center; border-bottom: none; margin-bottom: 12px;">
+            <h3 class="hms-modal-title" id="continue-session-title">Action Successful</h3>
+        </div>
+        <p style="font-size: 0.95rem; margin-bottom: 24px; color: var(--hms-color-text-muted);" id="continue-session-message">
+            Your action was processed. Do you wish to continue your session?
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <button class="hms-btn hms-btn-secondary" id="hms-continue-no-btn">No, Logout</button>
+            <button class="hms-btn hms-btn-primary" id="hms-continue-yes-btn">Yes, Continue</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function printReceipt(id, patientName, patientUniqueId, appointmentRef, date, total, chargesJson) {
+    document.getElementById('receipt-id').textContent = '#' + id;
+    document.getElementById('receipt-patient-name').textContent = patientName;
+    document.getElementById('receipt-patient-unique-id').textContent = patientUniqueId;
+    document.getElementById('receipt-appointment-ref').textContent = appointmentRef;
+    document.getElementById('receipt-date').textContent = date;
+    document.getElementById('receipt-total-paid').textContent = '$' + Number(total).toFixed(2);
+
+    const itemsList = document.getElementById('receipt-items-list');
+    itemsList.innerHTML = '';
+    
+    let items = [];
+    try {
+        items = JSON.parse(chargesJson);
+    } catch(e) {
+        items = [];
+    }
+
+    if (items.length === 0) {
+        itemsList.innerHTML = '<div style="display:flex;justify-content:space-between;padding:2px 0;"><span>Standard Consultation Fee</span><span>$' + Number(total).toFixed(2) + '</span></div>';
+    } else {
+        items.forEach(item => {
+            const row = document.createElement('div');
+            row.style.display = 'flex';
+            row.style.justifyContent = 'space-between';
+            row.style.padding = '2px 0';
+            row.innerHTML = `<span>${item.description}</span><span>$${Number(item.cost).toFixed(2)}</span>`;
+            itemsList.appendChild(row);
+        });
+    }
+
+    openModal('hms-receipt-modal');
+}
+</script>
+
+<%- include('../partials/footer') %>

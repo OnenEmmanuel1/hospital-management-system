@@ -1,0 +1,120 @@
+<%- include('partials/header') %>
+
+<div class="hms-landing-wrapper">
+    <!-- Top Landing Navigation -->
+    <header class="hms-landing-nav">
+        <a href="/" class="hms-landing-brand">
+            <div class="hms-sidebar-logo-icon" style="margin: 0;">H</div>
+            <span>HMSCare</span>
+        </a>
+        <a href="/login" class="hms-btn hms-btn-secondary hms-btn-sm">
+            Launch Application
+        </a>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hms-landing-hero">
+        <div class="hms-hero-text">
+            <h2>Integrated Clinical Management Made Simple.</h2>
+            <p>
+                HMSCare aggregates patient medical histories, conflict-free scheduling blocks, itemized billing invoices, and security auditing logs under a single cohesive console.
+            </p>
+            <div class="hms-hero-cta">
+                <a href="/login" class="hms-btn hms-btn-primary">
+                    Enter Platform
+                </a>
+                <a href="#features" class="hms-btn hms-btn-secondary">
+                    Explore Modules
+                </a>
+            </div>
+        </div>
+        <div class="hms-hero-image">
+            <img src="/images/hospital_hero.png" alt="HMSCare Clinic Illustration">
+        </div>
+    </section>
+
+    <!-- Platform Stats Panel -->
+    <section class="hms-landing-stats">
+        <div class="hms-landing-stat-card">
+            <div class="hms-landing-stat-number">12.6k+</div>
+            <div class="hms-landing-stat-label">Patients Registered</div>
+        </div>
+        <div class="hms-landing-stat-card">
+            <div class="hms-landing-stat-number">30 Min</div>
+            <div class="hms-landing-stat-label">Booking Safety Buffer</div>
+        </div>
+        <div class="hms-landing-stat-card">
+            <div class="hms-landing-stat-number">100%</div>
+            <div class="hms-landing-stat-label">SQL Parameterization</div>
+        </div>
+        <div class="hms-landing-stat-card">
+            <div class="hms-landing-stat-number">Immutable</div>
+            <div class="hms-landing-stat-label">Security Audit Logs</div>
+        </div>
+    </section>
+
+    <!-- Core Modules Showcase -->
+    <section id="features" style="padding: 40px 0;">
+        <h3 class="hms-landing-section-title">HMSCare Core Modules</h3>
+        <p class="hms-landing-section-subtitle">
+            Eliminating medical record silos and scheduling conflicts through a unified relational database architecture.
+        </p>
+
+        <div class="hms-landing-features-grid">
+            <div class="hms-landing-feature-card">
+                <div class="hms-landing-feature-icon">📅</div>
+                <h4 class="hms-landing-feature-title">Conflict-Free Booking</h4>
+                <p class="hms-landing-feature-desc">
+                    Enforces server-side appointment overlap checks. Prevents double-booking doctor schedules within a 30-minute window in real time.
+                </p>
+            </div>
+
+            <div class="hms-landing-feature-card">
+                <div class="hms-landing-feature-icon">👤</div>
+                <h4 class="hms-landing-feature-title">Patient Intake & Dedupe</h4>
+                <p class="hms-landing-feature-desc">
+                    Intake records are validated dynamically. The engine prevents duplicate entries comparing name, date of birth, and contact profiles.
+                </p>
+            </div>
+
+            <div class="hms-landing-feature-card">
+                <div class="hms-landing-feature-icon">🩺</div>
+                <h4 class="hms-landing-feature-title">Clinical Medical Histories</h4>
+                <p class="hms-landing-feature-desc">
+                    Doctors treatment logs update patient records atomically. Writing a medical record automatically marks the visit as Completed.
+                </p>
+            </div>
+
+            <div class="hms-landing-feature-card">
+                <div class="hms-landing-feature-icon">💳</div>
+                <h4 class="hms-landing-feature-title">Itemized Billing Ledger</h4>
+                <p class="hms-landing-feature-desc">
+                    Calculates invoice details on the server-side from source service rates, tracking Paid, Pending, and Partial fee clearings.
+                </p>
+            </div>
+
+            <div class="hms-landing-feature-card">
+                <div class="hms-landing-feature-icon">📋</div>
+                <h4 class="hms-landing-feature-title">Security & Role RBAC</h4>
+                <p class="hms-landing-feature-desc">
+                    Restricts route access levels. Patients are locked to their profiles, receptionists are blocked from medical writes, and admins configure staff.
+                </p>
+            </div>
+
+            <div class="hms-landing-feature-card">
+                <div class="hms-landing-feature-icon">🔒</div>
+                <h4 class="hms-landing-feature-title">Immutable Audit Trail</h4>
+                <p class="hms-landing-feature-desc">
+                    Every login, patient record edit, and invoice update is permanently written to an insert-only database logging ledger.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="hms-landing-footer">
+        <p>© 2026 HMSCare Hospital Management System. All Rights Reserved. Built using Pure Node.js & Custom Flat CSS.</p>
+    </footer>
+</div>
+
+<%- include('partials/footer') %>

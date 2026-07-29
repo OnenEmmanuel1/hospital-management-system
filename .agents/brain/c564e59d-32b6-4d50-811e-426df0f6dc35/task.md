@@ -1,0 +1,30 @@
+# HMSCare Task List
+
+- [x] Database Schema and Seeds Update
+  - [x] Modify `schema.sql` to include `patient_unique_id`, `reference_number`, new ENUM roles, JSON billing charges, and notification log tables
+  - [x] Modify `seed.sql` to populate updated structures with admin, doctor_nurse, pharmacist, and patient profiles
+  - [x] Reinitialize database using `db_init.js`
+- [x] Business Logic Engine (`engine/hmsEngine.js`) Upgrades
+  - [x] Implement `generatePatientUniqueId` and `generateAppointmentReference`
+  - [x] Update duplicate-patient detection to return the existing record details
+  - [x] Build appointment slot conflict check (30-minute window) and `suggestAlternativeSlots` to offer available slots
+  - [x] Recalculate billing server-side
+- [x] API Endpoints Upgrades (`routes/api/`)
+  - [x] Refactor `/api/auth` login session mapping for roles (`admin`, `doctor_nurse`, `patient`, `pharmacist`)
+  - [x] Refactor `/api/patients` to load duplicate details on registration match, assign unique IDs, and link credentials
+  - [x] Refactor `/api/appointments` to suggest slots on conflict and write in-app notifications
+  - [x] Refactor `/api/records` for clinical intake and pharmacist dispense status tracking
+  - [x] Refactor `/api/billing` to calculate itemized charges and support payment confirmation gate
+- [x] Dashboard Page Routes (`routes/pages/dashboard.js`) and Layouts
+  - [x] Update EJS page controllers to build state contexts for the new roles
+  - [x] Create `/dashboard/prescriptions` or add Pharmacist dashboard queries for active scripts
+- [x] UI Views and Partials Update (`views/`)
+  - [x] Update `sidebar.ejs` navigation matching updated roles
+  - [x] Redesign `overview.ejs` to render dashboard for `admin`, `doctor_nurse`, `patient`, and `pharmacist`
+  - [x] Implement "Continue Session?" prompt dialog across operations
+  - [x] Update patient records view (`patients.ejs`) to show patient unique IDs
+  - [x] Update appointment scheduling (`appointments.ejs`) with suggested slot triggers
+  - [x] Update billing view (`billing.ejs`) with payment confirmation gate and receipt views
+- [x] Verification and Smoke Tests
+  - [x] Update `smoke_test.js` to match the new schema, roles, and endpoints
+  - [x] Execute smoke test and run app locally

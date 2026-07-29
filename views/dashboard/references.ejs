@@ -1,0 +1,95 @@
+<%- include('../partials/header') %>
+
+<div class="href-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'references' }) %>
+    <main class="href-main-panel">
+        <%- include('../partials/navbar') %>
+        <div class="href-page-content">
+
+        <% if (error) { %><div class="href-alert href-alert-danger href-alert-dismissible"><span><%= error %></span><button class="href-alert-close" onclick="this.parentElement.remove()">×</button></div><% } %>
+        <% if (success) { %><div class="href-alert href-alert-success href-alert-dismissible"><span><%= success %></span><button class="href-alert-close" onclick="this.parentElement.remove()">×</button></div><% } %>
+
+        <div class="href-page-header">
+            <div>
+                <h1 class="href-page-title">
+                    <% if (user.role === 'specialist') { %>Assigned Referrals
+                    <% } else if (user.role === 'doctor') { %>My Referrals
+                    <% } else { %>All Referrals<% } %>
+                </h1>
+                <p class="href-page-subtitle"><%= references ? references.length : 0 %> referral<%= (!references || references.length !== 1) ? 's' : '' %><% if (statusFilter) { %> · Filtered: <strong><%= statusFilter === 'InProgress' ? 'In Progress' : statusFilter %></strong><% } %></p>
+            </div>
+            <div class="href-header-actions">
+                <% if (user.role === 'doctor' || user.role === 'admin') { %>
+                <a href="/dashboard/references/new" class="href-btn href-btn-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    New Referral
+                </a>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Status filter bar -->
+        <div class="href-filter-bar">
+            <a href="/dashboard/references" class="href-filter-chip <%= !statusFilter ? 'href-filter-active' : '' %>">All</a>
+            <a href="/dashboard/references?status=Pending"    class="href-filter-chip href-filter-Pending    <%= statusFilter === 'Pending'    ? 'href-filter-active' : '' %>">Pending</a>
+            <a href="/dashboard/references?status=InProgress" class="href-filter-chip href-filter-InProgress <%= statusFilter === 'InProgress' ? 'href-filter-active' : '' %>">In Progress</a>
+            <a href="/dashboard/references?status=Resolved"   class="href-filter-chip href-filter-Resolved   <%= statusFilter === 'Resolved'   ? 'href-filter-active' : '' %>">Resolved</a>
+            <a href="/dashboard/references?status=Rejected"   class="href-filter-chip href-filter-Rejected   <%= statusFilter === 'Rejected'   ? 'href-filter-active' : '' %>">Rejected</a>
+        </div>
+
+        <div class="href-card">
+            <% if (references && references.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table href-table-hover">
+                    <thead>
+                        <tr>
+                            <th>Ref #</th>
+                            <th>Patient</th>
+                            <% if (user.role !== 'doctor') { %><th>Referred By</th><% } %>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% references.forEach(ref => { %>
+                        <tr class="<%= ref.current_status === 'Pending' && (user.role === 'specialist') ? 'href-row-highlight' : '' %>">
+                            <td><span class="href-ref-number"><%= ref.reference_number %></span></td>
+                            <td>
+                                <div class="href-patient-cell">
+                                    <strong><%= ref.patient_name %></strong>
+                                    <span class="href-text-muted href-text-xs"><%= ref.patient_unique_id %></span>
+                                </div>
+                            </td>
+                            <% if (user.role !== 'doctor') { %>
+                            <td><%= ref.created_by_name %></td>
+                            <% } %>
+                            <td><%= ref.source_dept %></td>
+                            <td><%= ref.dest_dept %></td>
+                            <td><span class="href-priority-badge href-priority-<%= ref.priority.toLowerCase() %>"><%= ref.priority %></span></td>
+                            <td><%- include('../partials/status-pill', { status: ref.current_status }) %></td>
+                            <td class="href-text-muted href-text-xs"><%= new Date(ref.created_at).toLocaleDateString('en-GB') %></td>
+                            <td>
+                                <a href="/dashboard/references/<%= ref.id %>" class="href-btn href-btn-xs href-btn-ghost">View</a>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <p>No referrals found<% if (statusFilter) { %> with status "<strong><%= statusFilter %></strong>"<% } %>.<% if (user.role === 'doctor') { %> <a href="/dashboard/references/new" class="href-link">Create your first referral →</a><% } %></p>
+            </div>
+            <% } %>
+        </div>
+
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/footer') %>

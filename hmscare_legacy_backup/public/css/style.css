@@ -1,0 +1,980 @@
+/* ==========================================
+   HMSCare Clinical Flat Design System
+   Namespace Prefix: hms-
+   No gradients. Solid color tokens only.
+   ========================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --hms-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  
+  /* Color Tokens - Solid Only */
+  --hms-color-primary: #2563eb;
+  --hms-color-primary-hover: #1d4ed8;
+  --hms-color-primary-light: #eff6ff;
+  
+  --hms-color-success: #10b981;
+  --hms-color-success-hover: #059669;
+  --hms-color-success-light: #ecfdf5;
+  
+  --hms-color-warning: #f59e0b;
+  --hms-color-warning-hover: #d97706;
+  --hms-color-warning-light: #fffbeb;
+  
+  --hms-color-danger: #ef4444;
+  --hms-color-danger-hover: #dc2626;
+  --hms-color-danger-light: #fef2f2;
+  
+  --hms-color-bg-canvas: #f8fafc;
+  --hms-color-bg-card: #ffffff;
+  --hms-color-bg-sidebar: #f8fafc;
+  
+  --hms-color-border: #e2e8f0;
+  --hms-color-border-hover: #cbd5e1;
+  
+  --hms-color-text-main: #0f172a;
+  --hms-color-text-muted: #64748b;
+  --hms-color-text-light: #ffffff;
+  
+  --hms-sidebar-width: 260px;
+  --hms-radius-sm: 8px;
+  --hms-radius-md: 12px;
+  --hms-radius-lg: 16px;
+  --hms-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  --hms-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Base resets */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--hms-font-family);
+  background-color: var(--hms-color-bg-canvas);
+  color: var(--hms-color-text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* HMS Page Layout */
+.hms-app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.hms-sidebar {
+  width: var(--hms-sidebar-width);
+  background-color: var(--hms-color-bg-card);
+  border-right: 1px solid var(--hms-color-border);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+  z-index: 100;
+}
+
+.hms-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--hms-color-primary);
+  margin-bottom: 32px;
+  padding-left: 12px;
+}
+
+.hms-sidebar-logo-icon {
+  width: 36px;
+  height: 36px;
+  background-color: var(--hms-color-primary-light);
+  color: var(--hms-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--hms-radius-sm);
+  font-weight: 800;
+}
+
+.hms-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-grow: 1;
+}
+
+.hms-sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--hms-color-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: var(--hms-radius-md);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.hms-sidebar-nav-item:hover {
+  background-color: var(--hms-color-bg-canvas);
+  color: var(--hms-color-text-main);
+}
+
+.hms-sidebar-nav-item.hms-active {
+  background-color: var(--hms-color-primary-light);
+  color: var(--hms-color-primary);
+  font-weight: 600;
+}
+
+.hms-sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--hms-color-border);
+}
+
+/* Main Content Panel */
+.hms-main-panel {
+  margin-left: var(--hms-sidebar-width);
+  flex-grow: 1;
+  padding: 32px;
+  background-color: var(--hms-color-bg-canvas);
+  min-height: 100vh;
+}
+
+/* Top Navbar */
+.hms-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.hms-navbar-title h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--hms-color-text-main);
+}
+
+.hms-navbar-title p {
+  font-size: 0.875rem;
+  color: var(--hms-color-text-muted);
+}
+
+.hms-navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hms-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--hms-color-bg-card);
+  padding: 6px 12px 6px 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--hms-color-border);
+}
+
+.hms-profile-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--hms-color-primary);
+  color: var(--hms-color-text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.hms-profile-info {
+  font-size: 0.85rem;
+}
+
+.hms-profile-name {
+  font-weight: 600;
+  color: var(--hms-color-text-main);
+}
+
+.hms-profile-role {
+  color: var(--hms-color-text-muted);
+  font-size: 0.75rem;
+}
+
+/* Dashboard Metrics Grid */
+.hms-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.hms-metric-card {
+  background-color: var(--hms-color-bg-card);
+  border: 1px solid var(--hms-color-border);
+  border-radius: var(--hms-radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: var(--hms-shadow-sm);
+}
+
+.hms-metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.hms-metric-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--hms-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.hms-metric-icon.hms-blue {
+  background-color: var(--hms-color-primary-light);
+  color: var(--hms-color-primary);
+}
+
+.hms-metric-icon.hms-green {
+  background-color: var(--hms-color-success-light);
+  color: var(--hms-color-success);
+}
+
+.hms-metric-icon.hms-yellow {
+  background-color: var(--hms-color-warning-light);
+  color: var(--hms-color-warning);
+}
+
+.hms-metric-icon.hms-red {
+  background-color: var(--hms-color-danger-light);
+  color: var(--hms-color-danger);
+}
+
+.hms-metric-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--hms-color-text-muted);
+}
+
+.hms-metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--hms-color-text-main);
+  margin-bottom: 4px;
+}
+
+.hms-metric-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  width: fit-content;
+}
+
+.hms-metric-badge.hms-up {
+  background-color: var(--hms-color-success-light);
+  color: var(--hms-color-success);
+}
+
+/* Card layout components */
+.hms-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 1024px) {
+  .hms-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hms-card {
+  background-color: var(--hms-color-bg-card);
+  border: 1px solid var(--hms-color-border);
+  border-radius: var(--hms-radius-lg);
+  padding: 24px;
+  box-shadow: var(--hms-shadow-sm);
+  margin-bottom: 24px;
+}
+
+.hms-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hms-color-border);
+}
+
+.hms-card-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--hms-color-text-main);
+}
+
+/* Tables styling */
+.hms-table-container {
+  overflow-x: auto;
+}
+
+.hms-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.hms-table th {
+  padding: 12px 16px;
+  color: var(--hms-color-text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--hms-color-border);
+  background-color: var(--hms-color-bg-canvas);
+}
+
+.hms-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--hms-color-border);
+  color: var(--hms-color-text-main);
+  vertical-align: middle;
+}
+
+.hms-table tr:last-child td {
+  border-bottom: none;
+}
+
+.hms-table tbody tr:hover {
+  background-color: #faf5f5; /* Light row hover background */
+}
+
+/* Custom badges */
+.hms-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.hms-badge.hms-pending {
+  background-color: var(--hms-color-warning-light);
+  color: var(--hms-color-warning-hover);
+}
+
+.hms-badge.hms-confirmed {
+  background-color: var(--hms-color-primary-light);
+  color: var(--hms-color-primary);
+}
+
+.hms-badge.hms-completed {
+  background-color: var(--hms-color-success-light);
+  color: var(--hms-color-success-hover);
+}
+
+.hms-badge.hms-cancelled {
+  background-color: var(--hms-color-danger-light);
+  color: var(--hms-color-danger-hover);
+}
+
+.hms-badge.hms-paid {
+  background-color: var(--hms-color-success-light);
+  color: var(--hms-color-success-hover);
+}
+
+.hms-badge.hms-partial {
+  background-color: var(--hms-color-warning-light);
+  color: var(--hms-color-warning-hover);
+}
+
+/* Buttons styling */
+.hms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-family: var(--hms-font-family);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: var(--hms-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.hms-btn-primary {
+  background-color: var(--hms-color-primary);
+  color: var(--hms-color-text-light);
+}
+
+.hms-btn-primary:hover {
+  background-color: var(--hms-color-primary-hover);
+}
+
+.hms-btn-secondary {
+  background-color: var(--hms-color-bg-canvas);
+  border-color: var(--hms-color-border);
+  color: var(--hms-color-text-main);
+}
+
+.hms-btn-secondary:hover {
+  background-color: var(--hms-color-border);
+}
+
+.hms-btn-success {
+  background-color: var(--hms-color-success);
+  color: var(--hms-color-text-light);
+}
+
+.hms-btn-success:hover {
+  background-color: var(--hms-color-success-hover);
+}
+
+.hms-btn-danger {
+  background-color: var(--hms-color-danger);
+  color: var(--hms-color-text-light);
+}
+
+.hms-btn-danger:hover {
+  background-color: var(--hms-color-danger-hover);
+}
+
+.hms-btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: var(--hms-radius-sm);
+}
+
+/* Form controls styling */
+.hms-form-group {
+  margin-bottom: 20px;
+}
+
+.hms-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hms-color-text-main);
+  margin-bottom: 6px;
+}
+
+.hms-input, .hms-select, .hms-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  font-family: var(--hms-font-family);
+  font-size: 0.9rem;
+  border-radius: var(--hms-radius-md);
+  border: 1px solid var(--hms-color-border);
+  background-color: #ffffff;
+  color: var(--hms-color-text-main);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.hms-input:focus, .hms-select:focus, .hms-textarea:focus {
+  border-color: var(--hms-color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.hms-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Modals styling */
+.hms-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.hms-modal-backdrop.hms-show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hms-modal {
+  background-color: var(--hms-color-bg-card);
+  border-radius: var(--hms-radius-lg);
+  width: 100%;
+  max-width: 500px;
+  padding: 28px;
+  box-shadow: var(--hms-shadow-md);
+  transform: scale(0.9);
+  transition: transform 0.25s ease;
+}
+
+.hms-modal-backdrop.hms-show .hms-modal {
+  transform: scale(1);
+}
+
+.hms-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hms-color-border);
+}
+
+.hms-modal-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.hms-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--hms-color-text-muted);
+}
+
+.hms-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hms-color-border);
+}
+
+/* Alerts and banners styling */
+.hms-alert {
+  padding: 14px 18px;
+  border-radius: var(--hms-radius-md);
+  font-size: 0.9rem;
+  margin-bottom: 24px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hms-alert-danger {
+  background-color: var(--hms-color-danger-light);
+  color: var(--hms-color-danger-hover);
+  border: 1px solid #fee2e2;
+}
+
+.hms-alert-success {
+  background-color: var(--hms-color-success-light);
+  color: var(--hms-color-success-hover);
+  border: 1px solid #d1fae5;
+}
+
+/* Login screen styles */
+.hms-login-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: var(--hms-color-bg-canvas);
+  padding: 24px;
+}
+
+.hms-login-card {
+  background-color: var(--hms-color-bg-card);
+  border: 1px solid var(--hms-color-border);
+  border-radius: var(--hms-radius-lg);
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--hms-shadow-md);
+}
+
+.hms-login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.hms-login-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background-color: var(--hms-color-primary-light);
+  color: var(--hms-color-primary);
+  border-radius: var(--hms-radius-md);
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.hms-login-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--hms-color-text-main);
+  margin-bottom: 4px;
+}
+
+.hms-login-subtitle {
+  font-size: 0.875rem;
+  color: var(--hms-color-text-muted);
+}
+
+/* Quick Actions List (matching Image 2) */
+.hms-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hms-action-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background-color: var(--hms-color-bg-canvas);
+  border-radius: var(--hms-radius-md);
+  text-decoration: none;
+  color: var(--hms-color-text-main);
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.hms-action-item:hover {
+  background-color: var(--hms-color-bg-card);
+  border-color: var(--hms-color-border);
+  transform: translateX(4px);
+}
+
+.hms-action-icon-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hms-action-badge {
+  background-color: var(--hms-color-primary-light);
+  color: var(--hms-color-primary);
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
+/* Patient lists (matching Image 2) */
+.hms-patient-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hms-color-border);
+}
+
+.hms-patient-item:last-child {
+  border-bottom: none;
+}
+
+.hms-patient-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.hms-patient-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.hms-patient-subtext {
+  font-size: 0.8rem;
+  color: var(--hms-color-text-muted);
+}
+
+/* Queue Widget (Reduce waiting-time friction) */
+.hms-queue-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--hms-color-primary-light);
+  border: 1px solid #dbeafe;
+  padding: 12px 16px;
+  border-radius: var(--hms-radius-md);
+  margin-top: 8px;
+}
+
+.hms-queue-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--hms-color-primary);
+}
+
+.hms-queue-text {
+  font-size: 0.85rem;
+  color: #1e40af;
+  line-height: 1.3;
+}
+
+.hms-queue-text strong {
+  display: block;
+}
+
+/* Tabs or panel toggling */
+.hms-tab-container {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.hms-tab-btn {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background-color: var(--hms-color-bg-card);
+  border: 1px solid var(--hms-color-border);
+  color: var(--hms-color-text-muted);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.hms-tab-btn:hover {
+  background-color: var(--hms-color-bg-canvas);
+  color: var(--hms-color-text-main);
+}
+
+.hms-tab-btn.hms-active {
+  background-color: var(--hms-color-text-main);
+  color: var(--hms-color-bg-card);
+  border-color: var(--hms-color-text-main);
+}
+
+.hms-tab-content.hms-active {
+  display: block;
+}
+
+/* ==========================================
+   Landing Page Layout Styles
+   ========================================== */
+.hms-landing-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.hms-landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--hms-color-border);
+}
+
+.hms-landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--hms-color-primary);
+  text-decoration: none;
+}
+
+.hms-landing-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+  padding: 80px 0;
+}
+
+@media (max-width: 768px) {
+  .hms-landing-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 48px 0;
+  }
+}
+
+.hms-hero-text h2 {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--hms-color-text-main);
+  margin-bottom: 20px;
+}
+
+.hms-hero-text p {
+  font-size: 1.125rem;
+  color: var(--hms-color-text-muted);
+  margin-bottom: 32px;
+  max-width: 520px;
+}
+
+@media (max-width: 768px) {
+  .hms-hero-text p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.hms-hero-cta {
+  display: flex;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .hms-hero-cta {
+    justify-content: center;
+  }
+}
+
+.hms-hero-image img {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  border-radius: var(--hms-radius-lg);
+  border: 1px solid var(--hms-color-border);
+  box-shadow: var(--hms-shadow-md);
+  background-color: #ffffff;
+}
+
+.hms-landing-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 40px 0;
+  border-top: 1px solid var(--hms-color-border);
+  border-bottom: 1px solid var(--hms-color-border);
+  margin-bottom: 80px;
+}
+
+@media (max-width: 768px) {
+  .hms-landing-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.hms-landing-stat-card {
+  text-align: center;
+}
+
+.hms-landing-stat-number {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--hms-color-primary);
+}
+
+.hms-landing-stat-label {
+  font-size: 0.875rem;
+  color: var(--hms-color-text-muted);
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.hms-landing-section-title {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.hms-landing-section-subtitle {
+  text-align: center;
+  color: var(--hms-color-text-muted);
+  max-width: 600px;
+  margin: 0 auto 48px;
+}
+
+.hms-landing-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 80px;
+}
+
+@media (max-width: 768px) {
+  .hms-landing-features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hms-landing-feature-card {
+  background-color: var(--hms-color-bg-card);
+  border: 1px solid var(--hms-color-border);
+  border-radius: var(--hms-radius-lg);
+  padding: 32px;
+  box-shadow: var(--hms-shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.hms-landing-feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--hms-color-border-hover);
+  box-shadow: var(--hms-shadow-md);
+}
+
+.hms-landing-feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--hms-radius-md);
+  background-color: var(--hms-color-primary-light);
+  color: var(--hms-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+
+.hms-landing-feature-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.hms-landing-feature-desc {
+  font-size: 0.9rem;
+  color: var(--hms-color-text-muted);
+  line-height: 1.5;
+}
+
+.hms-landing-footer {
+  text-align: center;
+  padding: 40px 0;
+  border-top: 1px solid var(--hms-color-border);
+  color: var(--hms-color-text-muted);
+  font-size: 0.875rem;
+}
+

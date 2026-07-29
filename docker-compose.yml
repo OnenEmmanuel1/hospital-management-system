@@ -1,0 +1,47 @@
+version: '3.9'
+
+services:
+  # ── MySQL Database ──────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: refertrack-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      MYSQL_DATABASE:      refertrack
+    ports:
+      - "3306:3306"
+    volumes:
+      - refertrack-db-data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Node.js Application ─────────────────────────────────────────
+  app:
+    build: .
+    container_name: refertrack-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT:           3000
+      DB_HOST:        db
+      DB_USER:        root
+      DB_PASSWORD:    ${DB_PASSWORD:-rootpassword}
+      DB_NAME:        refertrack
+      SESSION_SECRET: ${SESSION_SECRET:-refertrack_docker_session_secret}
+      UPLOAD_DIR:     /app/uploads
+    volumes:
+      - refertrack-uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  refertrack-db-data:
+  refertrack-uploads:

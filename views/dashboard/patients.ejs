@@ -1,0 +1,177 @@
+<%- include('../partials/header') %>
+
+<div class="href-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'patients' }) %>
+    <main class="href-main-panel">
+        <%- include('../partials/navbar') %>
+        <div class="href-page-content">
+
+        <% if (error) { %>
+        <div class="href-alert href-alert-danger href-alert-dismissible"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg><span><%= error %></span><button class="href-alert-close" onclick="this.parentElement.remove()">×</button></div>
+        <% } %>
+        <% if (success) { %>
+        <div class="href-alert href-alert-success href-alert-dismissible"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span><%= success %></span><button class="href-alert-close" onclick="this.parentElement.remove()">×</button></div>
+        <% } %>
+
+        <div class="href-page-header">
+            <div>
+                <h1 class="href-page-title">Patient Directory</h1>
+                <p class="href-page-subtitle"><%= patients ? patients.length : 0 %> patient<%= (!patients || patients.length !== 1) ? 's' : '' %> on record</p>
+            </div>
+            <div class="href-header-actions">
+                <form method="GET" action="/dashboard/patients" class="href-search-form">
+                    <div class="href-search-wrap">
+                        <svg class="href-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input class="href-input href-search-input" type="search" name="q" placeholder="Search by name, ID, or contact…" value="<%= search || '' %>">
+                    </div>
+                    <button type="submit" class="href-btn href-btn-ghost">Search</button>
+                </form>
+                <button class="href-btn href-btn-primary" id="href-open-reg">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Register Patient
+                </button>
+            </div>
+        </div>
+
+        <div class="href-card">
+            <% if (patients && patients.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table" id="href-patients-table">
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Full Name</th>
+                            <th>DOB</th>
+                            <th>Gender</th>
+                            <th>Contact</th>
+                            <th>Registered By</th>
+                            <th>Date Registered</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% patients.forEach(p => { %>
+                        <tr>
+                            <td><span class="href-ref-number"><%= p.patient_unique_id %></span></td>
+                            <td><strong><%= p.name %></strong></td>
+                            <td><%= new Date(p.dob).toLocaleDateString('en-GB') %></td>
+                            <td>
+                                <span class="href-gender-badge href-gender-<%= p.gender.toLowerCase() %>"><%= p.gender %></span>
+                            </td>
+                            <td><%= p.contact_info %></td>
+                            <td><%= p.registered_by_name || '—' %></td>
+                            <td class="href-text-muted"><%= new Date(p.created_at).toLocaleDateString('en-GB') %></td>
+                            <td>
+                                <% if (user.role === 'doctor' || user.role === 'admin') { %>
+                                <a href="/dashboard/references/new?patient_id=<%= p.id %>"
+                                   class="href-btn href-btn-xs href-btn-primary"
+                                   title="Create referral for this patient">
+                                   Refer
+                                </a>
+                                <% } %>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <p><% if (search) { %>No patients match "<strong><%= search %></strong>". <a href="/dashboard/patients" class="href-link">Clear search</a><% } else { %>No patients registered yet.<% } %></p>
+            </div>
+            <% } %>
+        </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Register Patient Modal -->
+<div class="href-modal-overlay" id="href-reg-modal" style="display:none;">
+    <div class="href-modal">
+        <div class="href-modal-header">
+            <h3 class="href-modal-title">Register New Patient</h3>
+            <button class="href-modal-close" id="href-close-reg">×</button>
+        </div>
+        <form id="href-reg-form" class="href-modal-body">
+            <div id="href-reg-alert" class="href-alert" style="display:none;"></div>
+            <div class="href-form-row">
+                <div class="href-form-group">
+                    <label class="href-label" for="p-name">Full Name <span class="href-required">*</span></label>
+                    <input class="href-input" type="text" id="p-name" name="name" required>
+                </div>
+                <div class="href-form-group">
+                    <label class="href-label" for="p-dob">Date of Birth <span class="href-required">*</span></label>
+                    <input class="href-input" type="date" id="p-dob" name="dob" required max="<%= new Date().toISOString().split('T')[0] %>">
+                </div>
+            </div>
+            <div class="href-form-row">
+                <div class="href-form-group">
+                    <label class="href-label" for="p-gender">Gender <span class="href-required">*</span></label>
+                    <select class="href-select" id="p-gender" name="gender" required>
+                        <option value="">Select…</option>
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="href-form-group">
+                    <label class="href-label" for="p-contact">Contact (Email / Phone) <span class="href-required">*</span></label>
+                    <input class="href-input" type="text" id="p-contact" name="contact_info" required>
+                </div>
+            </div>
+            <div class="href-form-group">
+                <label class="href-label" for="p-address">Address <span class="href-required">*</span></label>
+                <textarea class="href-textarea" id="p-address" name="address" rows="2" required></textarea>
+            </div>
+            <div class="href-modal-footer">
+                <button type="button" class="href-btn href-btn-ghost" id="href-cancel-reg">Cancel</button>
+                <button type="submit" class="href-btn href-btn-primary" id="href-reg-submit">Register Patient</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const regModal = document.getElementById('href-reg-modal');
+document.getElementById('href-open-reg').onclick   = () => regModal.style.display = 'flex';
+document.getElementById('href-close-reg').onclick  = () => regModal.style.display = 'none';
+document.getElementById('href-cancel-reg').onclick = () => regModal.style.display = 'none';
+regModal.addEventListener('click', e => { if (e.target === regModal) regModal.style.display = 'none'; });
+
+document.getElementById('href-reg-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertDiv = document.getElementById('href-reg-alert');
+    const btn = document.getElementById('href-reg-submit');
+    btn.disabled = true; btn.textContent = 'Registering…';
+
+    const body = Object.fromEntries(new FormData(e.target).entries());
+    try {
+        const res  = await fetch('/api/patients', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+        const data = await res.json();
+        if (res.ok) {
+            alertDiv.className = 'href-alert href-alert-success';
+            alertDiv.innerHTML = `✓ Registered: <strong>${data.patient_unique_id}</strong>`;
+            alertDiv.style.display = 'flex';
+            e.target.reset();
+            setTimeout(() => window.location.reload(), 1200);
+        } else {
+            if (res.status === 409 && data.patient) {
+                alertDiv.className = 'href-alert href-alert-warning';
+                alertDiv.innerHTML = `A patient already exists: <strong>${data.patient.patient_unique_id} — ${data.patient.name}</strong>`;
+            } else {
+                alertDiv.className = 'href-alert href-alert-danger';
+                alertDiv.innerHTML = data.error || 'Registration failed.';
+            }
+            alertDiv.style.display = 'flex';
+            btn.disabled = false; btn.textContent = 'Register Patient';
+        }
+    } catch(err) {
+        alertDiv.className = 'href-alert href-alert-danger';
+        alertDiv.innerHTML = 'Network error.';
+        alertDiv.style.display = 'flex';
+        btn.disabled = false; btn.textContent = 'Register Patient';
+    }
+});
+</script>
+
+<%- include('../partials/footer') %>

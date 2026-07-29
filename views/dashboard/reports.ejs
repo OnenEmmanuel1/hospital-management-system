@@ -1,0 +1,156 @@
+<%- include('../partials/header') %>
+
+<div class="href-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'reports' }) %>
+    <main class="href-main-panel">
+        <%- include('../partials/navbar') %>
+        <div class="href-page-content">
+
+        <div class="href-page-header">
+            <div>
+                <h1 class="href-page-title">Referral Reports</h1>
+                <p class="href-page-subtitle">Turnaround analysis, departmental workload, and referral patterns</p>
+            </div>
+            <a href="/api/reports/export" class="href-btn href-btn-primary" download>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV
+            </a>
+        </div>
+
+        <!-- ══ 1. TURNAROUND TIME ══ -->
+        <div class="href-card">
+            <div class="href-card-header">
+                <h2 class="href-card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Referral Turnaround Time
+                </h2>
+                <span class="href-text-muted href-text-xs">Resolved referrals only</span>
+            </div>
+            <% if (turnaround && turnaround.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Patient</th>
+                            <th>Source → Destination</th>
+                            <th>Created</th>
+                            <th>Resolved</th>
+                            <th>Turnaround</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% turnaround.forEach(r => { %>
+                        <tr>
+                            <td><a href="/dashboard/references/<%= r.id %>" class="href-link"><span class="href-ref-number"><%= r.reference_number %></span></a></td>
+                            <td><%= r.patient_name %></td>
+                            <td><span class="href-text-muted"><%= r.source_dept %></span> → <strong><%= r.dest_dept %></strong></td>
+                            <td class="href-text-muted href-text-xs"><%= new Date(r.created_at).toLocaleDateString('en-GB') %></td>
+                            <td class="href-text-muted href-text-xs"><%= r.resolved_at ? new Date(r.resolved_at).toLocaleDateString('en-GB') : '—' %></td>
+                            <td><span class="href-turnaround-badge"><%= r.turnaround %></span></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">No resolved referrals yet.</div>
+            <% } %>
+        </div>
+
+        <!-- ══ 2. DEPARTMENTAL WORKLOAD ══ -->
+        <div class="href-card">
+            <div class="href-card-header">
+                <h2 class="href-card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Departmental Workload
+                </h2>
+            </div>
+            <% if (workload && workload.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Total</th>
+                            <th>Pending</th>
+                            <th>In Progress</th>
+                            <th>Resolved</th>
+                            <th>Rejected</th>
+                            <th>Load</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% const maxLoad = Math.max(1, ...workload.map(w => Number(w.total_referrals))); %>
+                        <% workload.forEach(w => { %>
+                        <tr>
+                            <td><strong><%= w.department %></strong></td>
+                            <td><strong><%= w.total_referrals %></strong></td>
+                            <td><span class="href-status-pill href-status-Pending"><%= w.pending || 0 %></span></td>
+                            <td><span class="href-status-pill href-status-InProgress"><%= w.in_progress || 0 %></span></td>
+                            <td><span class="href-status-pill href-status-Resolved"><%= w.resolved || 0 %></span></td>
+                            <td><span class="href-status-pill href-status-Rejected"><%= w.rejected || 0 %></span></td>
+                            <td style="width:180px;">
+                                <div class="href-mini-bar-wrap">
+                                    <div class="href-mini-bar" style="width:<%= Math.round((Number(w.total_referrals)/maxLoad)*100) %>%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">No workload data.</div>
+            <% } %>
+        </div>
+
+        <!-- ══ 3. REFERRAL PATTERNS ══ -->
+        <div class="href-card">
+            <div class="href-card-header">
+                <h2 class="href-card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Referral Pattern Analysis
+                </h2>
+                <span class="href-text-muted href-text-xs">Source → Destination frequency</span>
+            </div>
+            <% if (patterns && patterns.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table">
+                    <thead>
+                        <tr>
+                            <th>Source Department</th>
+                            <th></th>
+                            <th>Destination Department</th>
+                            <th>Referral Count</th>
+                            <th>Volume</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% const maxPat = Math.max(1, ...patterns.map(p => Number(p.referral_count))); %>
+                        <% patterns.forEach(p => { %>
+                        <tr>
+                            <td><%= p.source_department %></td>
+                            <td class="href-text-muted" style="text-align:center;">→</td>
+                            <td><strong><%= p.destination_department %></strong></td>
+                            <td><strong><%= p.referral_count %></strong></td>
+                            <td style="width:180px;">
+                                <div class="href-mini-bar-wrap">
+                                    <div class="href-mini-bar href-bar-blue" style="width:<%= Math.round((Number(p.referral_count)/maxPat)*100) %>%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">No referral pattern data yet.</div>
+            <% } %>
+        </div>
+
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/footer') %>

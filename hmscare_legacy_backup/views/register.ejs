@@ -1,0 +1,113 @@
+<%- include('partials/header') %>
+
+<main class="hms-login-layout">
+    <div class="hms-login-card" style="max-width: 480px;">
+        <div class="hms-login-header">
+            <div class="hms-login-logo">H</div>
+            <h1 class="hms-login-title">HMSCare Patient Intake</h1>
+            <p class="hms-login-subtitle">Self-Service Registration Portal</p>
+        </div>
+
+        <div id="hms-register-alert" class="hms-alert" style="display: none;"></div>
+
+        <form id="hms-register-form">
+            <div class="hms-form-group">
+                <label class="hms-label" for="regName">Full Name</label>
+                <input class="hms-input" type="text" id="regName" name="name" placeholder="e.g. John Doe" required>
+            </div>
+
+            <div class="hms-form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                    <label class="hms-label" for="regDob">Date of Birth</label>
+                    <input class="hms-input" type="date" id="regDob" name="dob" required>
+                </div>
+                <div>
+                    <label class="hms-label" for="regGender">Gender</label>
+                    <select class="hms-select" id="regGender" name="gender" required>
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label" for="regContact">Contact Info (Email/Phone)</label>
+                <input class="hms-input" type="text" id="regContact" name="contact_info" placeholder="e.g. john@example.com or 555-0199" required>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label" for="regAddress">Residential Address</label>
+                <textarea class="hms-textarea" id="regAddress" name="address" placeholder="e.g. 123 Pine St, Metro City" required></textarea>
+            </div>
+
+            <div class="hms-form-group">
+                <label class="hms-label" for="regPassword">Portal Password (For self-service login)</label>
+                <input class="hms-input" type="password" id="regPassword" name="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="hms-btn hms-btn-primary" style="width: 100%; margin-top: 8px;">
+                Complete Registration
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 24px; font-size: 0.9rem;">
+            <span style="color: var(--hms-color-text-muted);">Already registered? </span>
+            <a href="/login" style="color: var(--hms-color-primary); font-weight: 600; text-decoration: none;">Secure Login</a>
+        </div>
+    </div>
+</main>
+
+<script>
+document.getElementById('hms-register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertDiv = document.getElementById('hms-register-alert');
+    alertDiv.style.display = 'none';
+
+    const name = document.getElementById('regName').value;
+    const dob = document.getElementById('regDob').value;
+    const gender = document.getElementById('regGender').value;
+    const contact_info = document.getElementById('regContact').value;
+    const address = document.getElementById('regAddress').value;
+    const password = document.getElementById('regPassword').value;
+
+    try {
+        const res = await fetch('/api/patients', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, dob, gender, contact_info, address, password })
+        });
+        
+        const result = await res.json();
+        
+        if (res.status === 201) {
+            // Success
+            alertDiv.className = 'hms-alert hms-alert-success';
+            alertDiv.innerHTML = `<span>✅</span> <span><strong>Success!</strong> Patient ID: ${result.patientUniqueId}. Login Email: ${result.loginEmail}</span>`;
+            alertDiv.style.display = 'flex';
+            setTimeout(() => {
+                window.location.href = `/login?success=Registered successfully. Log in with your email: ${result.loginEmail}`;
+            }, 4000);
+        } else if (res.status === 200 && result.isDuplicate) {
+            // Duplicate record loaded!
+            alertDiv.className = 'hms-alert hms-alert-success';
+            alertDiv.innerHTML = `<span>ℹ️</span> <span>Existing record loaded. Patient ID: ${result.patientUniqueId}. Login Email: ${result.loginEmail}</span>`;
+            alertDiv.style.display = 'flex';
+            setTimeout(() => {
+                window.location.href = `/login?success=Existing patient record found. Log in with your email: ${result.loginEmail}`;
+            }, 4000);
+        } else {
+            alertDiv.className = 'hms-alert hms-alert-danger';
+            alertDiv.innerHTML = `<span>⚠️</span> <span>${result.error || 'Registration failed.'}</span>`;
+            alertDiv.style.display = 'flex';
+        }
+    } catch (err) {
+        alertDiv.className = 'hms-alert hms-alert-danger';
+        alertDiv.innerHTML = `<span>⚠️</span> <span>Network error. Please try again.</span>`;
+        alertDiv.style.display = 'flex';
+    }
+});
+</script>
+
+<%- include('partials/footer') %>

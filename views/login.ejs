@@ -1,0 +1,185 @@
+<%- include('partials/header') %>
+
+<main class="href-auth-layout">
+    <div class="href-auth-card">
+        <!-- Brand mark -->
+        <div class="href-auth-brand">
+            <div class="href-auth-logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+            </div>
+            <h1 class="href-auth-title">ReferTrack</h1>
+            <p class="href-auth-subtitle">Hospital Reference Management System</p>
+        </div>
+
+        <!-- Server-side flash messages -->
+        <% if (error) { %>
+        <div class="href-alert href-alert-danger" role="alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span><%= error %></span>
+        </div>
+        <% } %>
+        <% if (success) { %>
+        <div class="href-alert href-alert-success" role="alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span><%= success %></span>
+        </div>
+        <% } %>
+
+        <!-- Client-side alert (JS-populated) -->
+        <div id="href-login-alert" class="href-alert" style="display:none;" role="alert"></div>
+
+        <form id="href-login-form" novalidate>
+            <div class="href-form-group">
+                <label class="href-label" for="email">Email address</label>
+                <input
+                    class="href-input"
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@hospital.com"
+                    required
+                    autocomplete="email">
+            </div>
+
+            <div class="href-form-group">
+                <label class="href-label" for="password">Password</label>
+                <div style="position:relative;">
+                    <input
+                        class="href-input"
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="••••••••"
+                        required
+                        autocomplete="current-password">
+                    <button type="button" class="href-pw-toggle" id="href-pw-toggle" tabindex="-1" aria-label="Show/hide password">
+                        <svg id="href-pw-icon-show" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg id="href-pw-icon-hide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="href-btn href-btn-primary href-btn-full" id="href-login-submit">
+                <span id="href-login-label">Sign In Securely</span>
+                <span id="href-login-spinner" class="href-spinner" style="display:none;"></span>
+            </button>
+        </form>
+
+        <!-- Demo credentials panel -->
+        <div class="href-demo-creds">
+            <p class="href-demo-creds-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Demo Credentials
+            </p>
+            <div class="href-demo-grid">
+                <div class="href-demo-row" data-email="admin@refertrack.com" data-pw="admin123">
+                    <span class="href-role-badge href-role-admin">Admin</span>
+                    <code>admin@refertrack.com</code>
+                    <span class="href-demo-pw">admin123</span>
+                </div>
+                <div class="href-demo-row" data-email="dr.ali@refertrack.com" data-pw="doctor123">
+                    <span class="href-role-badge href-role-doctor">Doctor</span>
+                    <code>dr.ali@refertrack.com</code>
+                    <span class="href-demo-pw">doctor123</span>
+                </div>
+                <div class="href-demo-row" data-email="reception@refertrack.com" data-pw="recep123">
+                    <span class="href-role-badge href-role-receptionist">Reception</span>
+                    <code>reception@refertrack.com</code>
+                    <span class="href-demo-pw">recep123</span>
+                </div>
+                <div class="href-demo-row" data-email="cardio@refertrack.com" data-pw="spec123">
+                    <span class="href-role-badge href-role-specialist">Specialist</span>
+                    <code>cardio@refertrack.com</code>
+                    <span class="href-demo-pw">spec123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// Login form handler
+document.getElementById('href-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertDiv = document.getElementById('href-login-alert');
+    const submitBtn = document.getElementById('href-login-submit');
+    const label   = document.getElementById('href-login-label');
+    const spinner = document.getElementById('href-login-spinner');
+
+    alertDiv.style.display = 'none';
+    submitBtn.disabled = true;
+    label.style.display = 'none';
+    spinner.style.display = 'inline-block';
+
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            window.location.href = '/dashboard';
+        } else {
+            alertDiv.className = 'href-alert href-alert-danger';
+            alertDiv.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span>${data.error || 'Login failed. Please try again.'}</span>`;
+            alertDiv.style.display = 'flex';
+            submitBtn.disabled = false;
+            label.style.display = 'inline';
+            spinner.style.display = 'none';
+        }
+    } catch (err) {
+        alertDiv.className = 'href-alert href-alert-danger';
+        alertDiv.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg><span>Network error. Please try again.</span>';
+        alertDiv.style.display = 'flex';
+        submitBtn.disabled = false;
+        label.style.display = 'inline';
+        spinner.style.display = 'none';
+    }
+});
+
+// Password visibility toggle
+const pwInput = document.getElementById('password');
+document.getElementById('href-pw-toggle').addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    document.getElementById('href-pw-icon-show').style.display = show ? 'none' : 'inline';
+    document.getElementById('href-pw-icon-hide').style.display = show ? 'inline' : 'none';
+});
+
+// Demo credential row click — auto-fill form
+document.querySelectorAll('.href-demo-row').forEach(row => {
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => {
+        document.getElementById('email').value    = row.dataset.email;
+        document.getElementById('password').value = row.dataset.pw;
+    });
+});
+</script>
+
+<%- include('partials/footer') %>

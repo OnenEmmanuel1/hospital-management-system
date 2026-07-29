@@ -1,0 +1,306 @@
+<%- include('../partials/header') %>
+
+<div class="href-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'references' }) %>
+    <main class="href-main-panel">
+        <%- include('../partials/navbar') %>
+        <div class="href-page-content">
+
+        <% if (error) { %><div class="href-alert href-alert-danger href-alert-dismissible"><span><%= error %></span><button class="href-alert-close" onclick="this.parentElement.remove()">×</button></div><% } %>
+        <% if (success) { %><div class="href-alert href-alert-success href-alert-dismissible"><span><%= success %></span><button class="href-alert-close" onclick="this.parentElement.remove()">×</button></div><% } %>
+        <div id="href-action-feedback" class="href-alert" style="display:none;"></div>
+
+        <div class="href-page-header">
+            <div>
+                <a href="/dashboard/references" class="href-back-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                    All Referrals
+                </a>
+                <h1 class="href-page-title href-mt-xs"><%= reference.reference_number %></h1>
+                <div class="href-detail-meta">
+                    <%- include('../partials/status-pill', { status: reference.current_status }) %>
+                    <span class="href-priority-badge href-priority-<%= reference.priority.toLowerCase() %>"><%= reference.priority %></span>
+                    <% if (turnaround) { %>
+                    <span class="href-meta-chip">⏱ Resolved in <%= turnaround %></span>
+                    <% } %>
+                </div>
+            </div>
+            <% if (canAct && reference.current_status !== 'Resolved' && reference.current_status !== 'Rejected') { %>
+            <button class="href-btn href-btn-primary" id="href-open-act-modal">
+                Update Status
+            </button>
+            <% } %>
+        </div>
+
+        <div class="href-detail-grid">
+            <!-- Left: Reference info + Patient info -->
+            <div class="href-detail-main">
+
+                <!-- Patient card -->
+                <div class="href-card href-card-infoblock">
+                    <div class="href-card-header">
+                        <h2 class="href-card-title">Patient Information</h2>
+                        <span class="href-ref-number"><%= reference.patient_unique_id %></span>
+                    </div>
+                    <div class="href-info-grid">
+                        <div class="href-info-item"><span class="href-info-label">Name</span><span class="href-info-value"><strong><%= reference.patient_name %></strong></span></div>
+                        <div class="href-info-item"><span class="href-info-label">Date of Birth</span><span class="href-info-value"><%= new Date(reference.patient_dob).toLocaleDateString('en-GB') %></span></div>
+                        <div class="href-info-item"><span class="href-info-label">Gender</span><span class="href-info-value"><%= reference.patient_gender %></span></div>
+                        <div class="href-info-item"><span class="href-info-label">Contact</span><span class="href-info-value"><%= reference.patient_contact %></span></div>
+                    </div>
+                </div>
+
+                <!-- Referral details -->
+                <div class="href-card href-card-infoblock">
+                    <div class="href-card-header"><h2 class="href-card-title">Referral Details</h2></div>
+                    <div class="href-info-grid">
+                        <div class="href-info-item"><span class="href-info-label">Created By</span><span class="href-info-value"><%= reference.created_by_name %> <span class="href-role-badge href-role-<%= reference.created_by_role %>"><%= reference.created_by_role %></span></span></div>
+                        <div class="href-info-item"><span class="href-info-label">Created At</span><span class="href-info-value"><%= new Date(reference.created_at).toLocaleString('en-GB') %></span></div>
+                        <div class="href-info-item"><span class="href-info-label">Source Department</span><span class="href-info-value"><%= reference.source_dept %></span></div>
+                        <div class="href-info-item"><span class="href-info-label">Destination Department</span><span class="href-info-value"><strong><%= reference.dest_dept %></strong></span></div>
+                    </div>
+                    <div class="href-info-item href-info-full">
+                        <span class="href-info-label">Reason / Clinical Notes</span>
+                        <div class="href-info-text-block"><%= reference.reason %></div>
+                    </div>
+                    <% if (reference.notes) { %>
+                    <div class="href-info-item href-info-full">
+                        <span class="href-info-label">Additional Notes</span>
+                        <div class="href-info-text-block"><%= reference.notes %></div>
+                    </div>
+                    <% } %>
+                </div>
+
+                <!-- Documents -->
+                <div class="href-card">
+                    <div class="href-card-header">
+                        <h2 class="href-card-title">Supporting Documents</h2>
+                        <% if (user.role === 'doctor' || user.role === 'specialist' || user.role === 'admin') { %>
+                        <button class="href-btn href-btn-ghost href-btn-sm" id="href-open-upload">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            Upload
+                        </button>
+                        <% } %>
+                    </div>
+                    <% if (documents && documents.length > 0) { %>
+                    <div class="href-doc-list">
+                        <% documents.forEach(doc => { %>
+                        <div class="href-doc-item">
+                            <div class="href-doc-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div class="href-doc-info">
+                                <span class="href-doc-name"><%= doc.original_filename %></span>
+                                <span class="href-doc-meta"><%= doc.uploader_name %> · <%= new Date(doc.uploaded_at).toLocaleDateString('en-GB') %> · <%= doc.file_size_bytes ? Math.round(doc.file_size_bytes/1024) + ' KB' : '' %></span>
+                            </div>
+                            <a href="/api/references/<%= reference.id %>/documents/<%= doc.id %>/download"
+                               class="href-btn href-btn-xs href-btn-ghost" download>
+                                Download
+                            </a>
+                        </div>
+                        <% }) %>
+                    </div>
+                    <% } else { %>
+                    <div class="href-empty-state href-empty-sm">No documents attached.</div>
+                    <% } %>
+                </div>
+
+            </div><!-- /.href-detail-main -->
+
+            <!-- Right: Status history timeline -->
+            <div class="href-detail-sidebar">
+                <div class="href-card href-card-full-h">
+                    <div class="href-card-header"><h2 class="href-card-title">Status History</h2></div>
+                    <div class="href-timeline">
+                        <% if (statusHistory && statusHistory.length > 0) { %>
+                            <% statusHistory.forEach((entry, idx) => { %>
+                            <div class="href-timeline-item <%= idx === statusHistory.length - 1 ? 'href-timeline-latest' : '' %>">
+                                <div class="href-timeline-dot href-dot-<%= entry.status %>"></div>
+                                <div class="href-timeline-content">
+                                    <div class="href-timeline-header">
+                                        <%- include('../partials/status-pill', { status: entry.status }) %>
+                                        <span class="href-timeline-time"><%= new Date(entry.changed_at).toLocaleString('en-GB') %></span>
+                                    </div>
+                                    <p class="href-timeline-actor"><%= entry.changed_by_name %> <span class="href-role-badge href-role-<%= entry.changed_by_role %>"><%= entry.changed_by_role %></span></p>
+                                    <% if (entry.notes) { %>
+                                    <p class="href-timeline-note"><%= entry.notes %></p>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <% }) %>
+                        <% } else { %>
+                        <div class="href-empty-state href-empty-sm">No history yet.</div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /.href-detail-grid -->
+
+        </div>
+    </main>
+</div>
+
+<!-- Update Status Modal (specialist/admin) -->
+<% if (canAct && reference.current_status !== 'Resolved' && reference.current_status !== 'Rejected') { %>
+<div class="href-modal-overlay" id="href-act-modal" style="display:none;">
+    <div class="href-modal">
+        <div class="href-modal-header">
+            <h3 class="href-modal-title">Update Referral Status</h3>
+            <button class="href-modal-close" id="href-close-act">×</button>
+        </div>
+        <div class="href-modal-body">
+            <div id="href-act-alert" class="href-alert" style="display:none;"></div>
+
+            <p class="href-text-muted href-mb-sm">Reference: <strong><%= reference.reference_number %></strong> — Patient: <strong><%= reference.patient_name %></strong></p>
+
+            <div class="href-form-group">
+                <label class="href-label">New Status <span class="href-required">*</span></label>
+                <div class="href-status-selector" id="href-status-selector">
+                    <% const allowedTransitions = reference.current_status === 'Pending'
+                        ? ['InProgress', 'Rejected']
+                        : ['Resolved', 'Rejected']; %>
+                    <% allowedTransitions.forEach(s => { %>
+                    <button type="button"
+                            class="href-status-option href-status-opt-<%= s %>"
+                            data-status="<%= s %>">
+                        <%- include('../partials/status-pill', { status: s }) %>
+                        <span class="href-status-opt-label">
+                            <% if (s === 'InProgress') { %>Accept & Begin<% } else if (s === 'Resolved') { %>Mark Resolved<% } else { %>Reject Referral<% } %>
+                        </span>
+                    </button>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div class="href-form-group">
+                <label class="href-label" for="act-notes">Notes / Clinical Remarks</label>
+                <textarea class="href-textarea" id="act-notes" rows="3" placeholder="Add any relevant notes about this status change…"></textarea>
+            </div>
+        </div>
+        <div class="href-modal-footer">
+            <button type="button" class="href-btn href-btn-ghost" id="href-cancel-act">Cancel</button>
+            <button type="button" class="href-btn href-btn-primary" id="href-submit-act" disabled>Update Status</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const actModal  = document.getElementById('href-act-modal');
+const submitBtn = document.getElementById('href-submit-act');
+let selectedStatus = null;
+
+document.getElementById('href-open-act-modal').onclick = () => actModal.style.display = 'flex';
+document.getElementById('href-close-act').onclick      = () => actModal.style.display = 'none';
+document.getElementById('href-cancel-act').onclick     = () => actModal.style.display = 'none';
+actModal.addEventListener('click', e => { if (e.target === actModal) actModal.style.display = 'none'; });
+
+document.querySelectorAll('.href-status-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.href-status-option').forEach(b => b.classList.remove('href-status-opt-selected'));
+        btn.classList.add('href-status-opt-selected');
+        selectedStatus = btn.dataset.status;
+        submitBtn.disabled = false;
+    });
+});
+
+document.getElementById('href-submit-act').addEventListener('click', async () => {
+    if (!selectedStatus) return;
+    const alertDiv = document.getElementById('href-act-alert');
+    const notes    = document.getElementById('act-notes').value.trim();
+
+    submitBtn.disabled = true; submitBtn.textContent = 'Updating…';
+
+    try {
+        const res  = await fetch('/api/references/<%= reference.id %>/status', {
+            method: 'PATCH',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ status: selectedStatus, notes })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            const feedbackDiv = document.getElementById('href-action-feedback');
+            feedbackDiv.className = 'href-alert href-alert-success';
+            feedbackDiv.innerHTML = `✓ Status updated to <strong>${selectedStatus === 'InProgress' ? 'In Progress' : selectedStatus}</strong>.`;
+            feedbackDiv.style.display = 'flex';
+            actModal.style.display = 'none';
+            setTimeout(() => window.location.reload(), 1000);
+        } else {
+            alertDiv.className = 'href-alert href-alert-danger';
+            alertDiv.innerHTML = data.error || 'Update failed.';
+            alertDiv.style.display = 'flex';
+            submitBtn.disabled = false; submitBtn.textContent = 'Update Status';
+        }
+    } catch(err) {
+        alertDiv.className = 'href-alert href-alert-danger';
+        alertDiv.innerHTML = 'Network error.';
+        alertDiv.style.display = 'flex';
+        submitBtn.disabled = false; submitBtn.textContent = 'Update Status';
+    }
+});
+</script>
+<% } %>
+
+<!-- Document upload modal -->
+<% if (user.role === 'doctor' || user.role === 'specialist' || user.role === 'admin') { %>
+<div class="href-modal-overlay" id="href-upload-modal" style="display:none;">
+    <div class="href-modal">
+        <div class="href-modal-header">
+            <h3 class="href-modal-title">Upload Document</h3>
+            <button class="href-modal-close" id="href-close-upload">×</button>
+        </div>
+        <form id="href-upload-form" class="href-modal-body" enctype="multipart/form-data">
+            <div id="href-upload-alert" class="href-alert" style="display:none;"></div>
+            <div class="href-form-group">
+                <label class="href-label" for="doc-file">Select File <span class="href-required">*</span></label>
+                <input class="href-input" type="file" id="doc-file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" required>
+                <span class="href-hint">Accepted: PDF, JPG, PNG, WEBP, DOC, DOCX · Max 10 MB</span>
+            </div>
+            <div class="href-modal-footer">
+                <button type="button" class="href-btn href-btn-ghost" id="href-cancel-upload">Cancel</button>
+                <button type="submit" class="href-btn href-btn-primary" id="href-upload-submit">Upload</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const uploadModal = document.getElementById('href-upload-modal');
+if (document.getElementById('href-open-upload')) {
+    document.getElementById('href-open-upload').onclick  = () => uploadModal.style.display = 'flex';
+    document.getElementById('href-close-upload').onclick = () => uploadModal.style.display = 'none';
+    document.getElementById('href-cancel-upload').onclick = () => uploadModal.style.display = 'none';
+
+    document.getElementById('href-upload-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertDiv = document.getElementById('href-upload-alert');
+        const btn = document.getElementById('href-upload-submit');
+        btn.disabled = true; btn.textContent = 'Uploading…';
+
+        const fd = new FormData(e.target);
+        try {
+            const res  = await fetch('/api/references/<%= reference.id %>/documents', { method:'POST', body:fd });
+            const data = await res.json();
+            if (res.ok) {
+                alertDiv.className = 'href-alert href-alert-success';
+                alertDiv.innerHTML = `✓ ${data.filename} uploaded.`;
+                alertDiv.style.display = 'flex';
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                alertDiv.className = 'href-alert href-alert-danger';
+                alertDiv.innerHTML = data.error || 'Upload failed.';
+                alertDiv.style.display = 'flex';
+                btn.disabled = false; btn.textContent = 'Upload';
+            }
+        } catch(err) {
+            alertDiv.className = 'href-alert href-alert-danger';
+            alertDiv.innerHTML = 'Network error.';
+            alertDiv.style.display = 'flex';
+            btn.disabled = false; btn.textContent = 'Upload';
+        }
+    });
+}
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

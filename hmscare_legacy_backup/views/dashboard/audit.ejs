@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+
+<div class="hms-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'audit' }) %>
+    
+    <main class="hms-main-panel">
+        <%- include('../partials/navbar') %>
+
+        <% if (error) { %>
+            <div class="hms-alert hms-alert-danger">
+                <span>⚠️</span>
+                <span><%= error %></span>
+            </div>
+        <% } %>
+        <% if (success) { %>
+            <div class="hms-alert hms-alert-success">
+                <span>✅</span>
+                <span><%= success %></span>
+            </div>
+        <% } %>
+
+        <div class="hms-card">
+            <div class="hms-card-header">
+                <h2 class="hms-card-title">System Activity Audit Log</h2>
+            </div>
+            <div class="hms-table-container">
+                <% if (audit_logs && audit_logs.length > 0) { %>
+                    <table class="hms-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action Taken</th>
+                                <th>Target Model</th>
+                                <th>Target ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% audit_logs.forEach(log => { %>
+                                <tr>
+                                    <td><%= new Date(log.timestamp).toLocaleString() %></td>
+                                    <td>
+                                        <strong><%= log.user_name %></strong> 
+                                        <span style="font-size:0.75rem;color:var(--hms-color-text-muted);">(<%= log.user_role %>)</span>
+                                    </td>
+                                    <td><%= log.action %></td>
+                                    <td><code style="background-color:var(--hms-color-bg-canvas);padding:2px 6px;border-radius:4px;font-size:0.8rem;"><%= log.target_type || 'N/A' %></code></td>
+                                    <td><%= log.target_id || 'N/A' %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <p style="color:var(--hms-color-text-muted);font-size:0.9rem;">No activities logged yet.</p>
+                <% } %>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/footer') %>

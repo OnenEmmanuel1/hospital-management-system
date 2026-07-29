@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+
+<div class="hms-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'finance' }) %>
+    
+    <main class="hms-main-panel">
+        <%- include('../partials/navbar') %>
+
+        <% if (error) { %>
+            <div class="hms-alert hms-alert-danger">
+                <span>⚠️</span>
+                <span><%= error %></span>
+            </div>
+        <% } %>
+
+        <div class="hms-metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+            <div class="hms-metric-card">
+                <div class="hms-metric-header">
+                    <span class="hms-metric-title">Cleared Revenue (Paid)</span>
+                    <div class="hms-metric-icon hms-green">💰</div>
+                </div>
+                <div class="hms-metric-value">$<%= Number(metrics.total_revenue).toFixed(2) %></div>
+                <span class="hms-metric-badge hms-up">Aggregate clearings</span>
+            </div>
+            
+            <div class="hms-metric-card">
+                <div class="hms-metric-header">
+                    <span class="hms-metric-title">Outstanding Revenue (Pending)</span>
+                    <div class="hms-metric-icon hms-red">💳</div>
+                </div>
+                <div class="hms-metric-value">$<%= Number(outstanding).toFixed(2) %></div>
+                <span class="hms-metric-badge hms-up">Unpaid ledger value</span>
+            </div>
+        </div>
+
+        <div class="hms-dashboard-grid" style="grid-template-columns: 1.2fr 1fr;">
+            <div class="hms-card">
+                <div class="hms-card-header">
+                    <h2 class="hms-card-title">Daily Clearing Revenue</h2>
+                </div>
+                <div class="hms-table-container">
+                    <% if (daily && daily.length > 0) { %>
+                        <table class="hms-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Invoices</th>
+                                    <th>Amount Cleared</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% daily.forEach(row => { %>
+                                    <tr>
+                                        <td><strong><%= new Date(row.date).toLocaleDateString() %></strong></td>
+                                        <td><%= row.invoices_count %> invoices</td>
+                                        <td style="color:var(--hms-color-success-hover);font-weight:600;">$<%= Number(row.revenue).toFixed(2) %></td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    <% } else { %>
+                        <p style="color:var(--hms-color-text-muted);font-size:0.9rem;">No daily revenue recorded.</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="hms-card">
+                <div class="hms-card-header">
+                    <h2 class="hms-card-title">Monthly Clearing Revenue</h2>
+                </div>
+                <div class="hms-table-container">
+                    <% if (monthly && monthly.length > 0) { %>
+                        <table class="hms-table">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Invoices</th>
+                                    <th>Amount Cleared</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% monthly.forEach(row => { %>
+                                    <tr>
+                                        <td><strong><%= row.month %></strong></td>
+                                        <td><%= row.invoices_count %> invoices</td>
+                                        <td style="color:var(--hms-color-success-hover);font-weight:600;">$<%= Number(row.revenue).toFixed(2) %></td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    <% } else { %>
+                        <p style="color:var(--hms-color-text-muted);font-size:0.9rem;">No monthly revenue recorded.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/footer') %>

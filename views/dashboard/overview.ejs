@@ -1,0 +1,458 @@
+<%- include('../partials/header') %>
+
+<div class="href-app-layout">
+    <%- include('../partials/sidebar', { activePage: activePage }) %>
+
+    <main class="href-main-panel">
+        <%- include('../partials/navbar') %>
+
+        <div class="href-page-content">
+
+        <!-- Flash messages -->
+        <% if (error) { %>
+        <div class="href-alert href-alert-danger href-alert-dismissible" role="alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span><%= error %></span>
+            <button class="href-alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        <% } %>
+        <% if (success) { %>
+        <div class="href-alert href-alert-success href-alert-dismissible" role="alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><%= success %></span>
+            <button class="href-alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        <% } %>
+
+        <% const role = user ? user.role : ''; %>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!--  ADMIN OVERVIEW                                         -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <% if (role === 'admin') { %>
+        <div class="href-page-header">
+            <div>
+                <h1 class="href-page-title">Hospital Overview</h1>
+                <p class="href-page-subtitle">System-wide referral activity dashboard</p>
+            </div>
+            <a href="/dashboard/references/new" class="href-btn href-btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                New Referral
+            </a>
+        </div>
+
+        <div class="href-metrics-grid">
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Total Referrals</span>
+                    <div class="href-metric-icon href-icon-blue">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                </div>
+                <div class="href-metric-value"><%= metrics.total_refs %></div>
+                <span class="href-metric-sub">All time</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Pending</span>
+                    <div class="href-metric-icon href-icon-amber">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                </div>
+                <div class="href-metric-value"><%= metrics.pending %></div>
+                <span class="href-metric-sub">Awaiting action</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">In Progress</span>
+                    <div class="href-metric-icon href-icon-blue">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                </div>
+                <div class="href-metric-value"><%= metrics.in_progress %></div>
+                <span class="href-metric-sub">Being actioned</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Resolved Today</span>
+                    <div class="href-metric-icon href-icon-green">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                </div>
+                <div class="href-metric-value"><%= metrics.resolved_today %></div>
+                <span class="href-metric-sub">Closed today</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Patients</span>
+                    <div class="href-metric-icon href-icon-purple">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                </div>
+                <div class="href-metric-value"><%= metrics.total_patients %></div>
+                <span class="href-metric-sub">Registered</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Active Staff</span>
+                    <div class="href-metric-icon href-icon-teal">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+                    </div>
+                </div>
+                <div class="href-metric-value"><%= metrics.total_users %></div>
+                <span class="href-metric-sub">Users on system</span>
+            </div>
+        </div>
+
+        <div class="href-two-col">
+            <!-- Recent referrals -->
+            <div class="href-card href-card-wide">
+                <div class="href-card-header">
+                    <h2 class="href-card-title">Recent Referrals</h2>
+                    <a href="/dashboard/references" class="href-btn-link">View all →</a>
+                </div>
+                <% if (recentRefs && recentRefs.length > 0) { %>
+                <div class="href-table-wrap">
+                    <table class="href-table">
+                        <thead>
+                            <tr>
+                                <th>Ref #</th><th>Patient</th><th>Destination</th><th>Priority</th><th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% recentRefs.forEach(ref => { %>
+                            <tr onclick="window.location='/dashboard/references/<%= ref.id %>'" style="cursor:pointer;">
+                                <td><span class="href-ref-number"><%= ref.reference_number %></span></td>
+                                <td><%= ref.patient_name %></td>
+                                <td><%= ref.dest_dept %></td>
+                                <td><span class="href-priority-badge href-priority-<%= ref.priority.toLowerCase() %>"><%= ref.priority %></span></td>
+                                <td><%- include('../partials/status-pill', { status: ref.current_status }) %></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } else { %>
+                <div class="href-empty-state">No referrals yet.</div>
+                <% } %>
+            </div>
+
+            <!-- Departmental workload -->
+            <div class="href-card">
+                <div class="href-card-header">
+                    <h2 class="href-card-title">Dept. Workload</h2>
+                    <a href="/dashboard/reports" class="href-btn-link">Full report →</a>
+                </div>
+                <div class="href-workload-list">
+                    <% if (workload && workload.length > 0) { %>
+                        <% workload.forEach(dept => { %>
+                        <div class="href-workload-row">
+                            <div class="href-workload-dept">
+                                <span class="href-workload-name"><%= dept.department %></span>
+                                <span class="href-workload-count"><%= dept.total %> refs</span>
+                            </div>
+                            <div class="href-workload-bar-wrap">
+                                <% const maxTotal = Math.max(1, workload[0].total); %>
+                                <div class="href-workload-bar" style="width:<%= Math.round((dept.total / maxTotal) * 100) %>%"></div>
+                            </div>
+                            <div class="href-workload-pills">
+                                <span class="href-status-pill href-status-Pending href-pill-xs"><%= dept.pending %></span>
+                                <span class="href-status-pill href-status-InProgress href-pill-xs"><%= dept.in_progress %></span>
+                                <span class="href-status-pill href-status-Resolved href-pill-xs"><%= dept.resolved %></span>
+                            </div>
+                        </div>
+                        <% }) %>
+                    <% } else { %>
+                    <div class="href-empty-state">No workload data.</div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!--  DOCTOR OVERVIEW                                        -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <% } else if (role === 'doctor') { %>
+        <div class="href-page-header">
+            <div>
+                <h1 class="href-page-title">My Dashboard</h1>
+                <p class="href-page-subtitle">Welcome back, <%= user.name %>. Here are your referrals.</p>
+            </div>
+            <a href="/dashboard/references/new" class="href-btn href-btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Create Referral
+            </a>
+        </div>
+
+        <div class="href-metrics-grid href-metrics-grid-3">
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Pending</span>
+                    <div class="href-metric-icon href-icon-amber"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.pending %></div>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">In Progress</span>
+                    <div class="href-metric-icon href-icon-blue"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.in_progress %></div>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Resolved</span>
+                    <div class="href-metric-icon href-icon-green"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.resolved %></div>
+            </div>
+        </div>
+
+        <div class="href-card">
+            <div class="href-card-header">
+                <h2 class="href-card-title">My Recent Referrals</h2>
+                <a href="/dashboard/references" class="href-btn-link">View all →</a>
+            </div>
+            <% if (myRefs && myRefs.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table">
+                    <thead><tr><th>Ref #</th><th>Patient</th><th>Destination</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead>
+                    <tbody>
+                        <% myRefs.forEach(ref => { %>
+                        <tr onclick="window.location='/dashboard/references/<%= ref.id %>'" style="cursor:pointer;">
+                            <td><span class="href-ref-number"><%= ref.reference_number %></span></td>
+                            <td><%= ref.patient_name %></td>
+                            <td><%= ref.dest_dept %></td>
+                            <td><span class="href-priority-badge href-priority-<%= ref.priority.toLowerCase() %>"><%= ref.priority %></span></td>
+                            <td><%- include('../partials/status-pill', { status: ref.current_status }) %></td>
+                            <td class="href-text-muted"><%= new Date(ref.created_at).toLocaleDateString() %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <p>No referrals yet. <a href="/dashboard/references/new" class="href-link">Create your first referral →</a></p>
+            </div>
+            <% } %>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!--  RECEPTIONIST OVERVIEW                                  -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <% } else if (role === 'receptionist') { %>
+        <div class="href-page-header">
+            <div>
+                <h1 class="href-page-title">Reception Desk</h1>
+                <p class="href-page-subtitle">Patient registration and lookup</p>
+            </div>
+            <button class="href-btn href-btn-primary" id="href-open-reg-modal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Register Patient
+            </button>
+        </div>
+
+        <div class="href-metrics-grid href-metrics-grid-2">
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Total Patients</span>
+                    <div class="href-metric-icon href-icon-blue"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.total_patients %></div>
+                <span class="href-metric-sub">On record</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Registered Today</span>
+                    <div class="href-metric-icon href-icon-green"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.today_count %></div>
+                <span class="href-metric-sub">New admissions</span>
+            </div>
+        </div>
+
+        <div class="href-card">
+            <div class="href-card-header">
+                <h2 class="href-card-title">Recent Registrations</h2>
+                <a href="/dashboard/patients" class="href-btn-link">All patients →</a>
+            </div>
+            <% if (recentPatients && recentPatients.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Gender</th><th>Contact</th><th>Registered</th></tr></thead>
+                    <tbody>
+                        <% recentPatients.forEach(p => { %>
+                        <tr>
+                            <td><span class="href-ref-number"><%= p.patient_unique_id %></span></td>
+                            <td><strong><%= p.name %></strong></td>
+                            <td><%= new Date(p.dob).toLocaleDateString() %></td>
+                            <td><%= p.gender %></td>
+                            <td><%= p.contact_info %></td>
+                            <td class="href-text-muted"><%= new Date(p.created_at).toLocaleDateString() %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">No patients registered yet.</div>
+            <% } %>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!--  SPECIALIST OVERVIEW                                    -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <% } else if (role === 'specialist') { %>
+        <div class="href-page-header">
+            <div>
+                <h1 class="href-page-title"><%= user.department_name || 'Department' %> Queue</h1>
+                <p class="href-page-subtitle">Referrals assigned to your department</p>
+            </div>
+        </div>
+
+        <div class="href-metrics-grid href-metrics-grid-3">
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Pending</span>
+                    <div class="href-metric-icon href-icon-amber"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.pending %></div>
+                <span class="href-metric-sub">Need your action</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">In Progress</span>
+                    <div class="href-metric-icon href-icon-blue"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.in_progress %></div>
+                <span class="href-metric-sub">Active cases</span>
+            </div>
+            <div class="href-metric-card">
+                <div class="href-metric-header">
+                    <span class="href-metric-label">Resolved</span>
+                    <div class="href-metric-icon href-icon-green"></div>
+                </div>
+                <div class="href-metric-value"><%= metrics.resolved %></div>
+                <span class="href-metric-sub">Completed</span>
+            </div>
+        </div>
+
+        <div class="href-card">
+            <div class="href-card-header">
+                <h2 class="href-card-title">Assigned Referrals</h2>
+                <a href="/dashboard/references" class="href-btn-link">All →</a>
+            </div>
+            <% if (assignedRefs && assignedRefs.length > 0) { %>
+            <div class="href-table-wrap">
+                <table class="href-table">
+                    <thead><tr><th>Ref #</th><th>Patient</th><th>Referred By</th><th>From</th><th>Priority</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                        <% assignedRefs.forEach(ref => { %>
+                        <tr onclick="window.location='/dashboard/references/<%= ref.id %>'" style="cursor:pointer;" class="<%= ref.current_status === 'Pending' ? 'href-row-highlight' : '' %>">
+                            <td><span class="href-ref-number"><%= ref.reference_number %></span></td>
+                            <td><strong><%= ref.patient_name %></strong></td>
+                            <td><%= ref.referred_by %></td>
+                            <td><%= ref.source_dept %></td>
+                            <td><span class="href-priority-badge href-priority-<%= ref.priority.toLowerCase() %>"><%= ref.priority %></span></td>
+                            <td><%- include('../partials/status-pill', { status: ref.current_status }) %></td>
+                            <td class="href-text-muted"><%= new Date(ref.created_at).toLocaleDateString() %></td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="href-empty-state">No referrals assigned to your department yet.</div>
+            <% } %>
+        </div>
+        <% } %>
+
+        </div><!-- /.href-page-content -->
+    </main>
+</div>
+
+<!-- Patient registration modal (receptionist) -->
+<% if (role === 'receptionist') { %>
+<div class="href-modal-overlay" id="href-reg-modal" style="display:none;">
+    <div class="href-modal">
+        <div class="href-modal-header">
+            <h3 class="href-modal-title">Register New Patient</h3>
+            <button class="href-modal-close" id="href-close-reg-modal">×</button>
+        </div>
+        <form id="href-reg-patient-form" class="href-modal-body">
+            <div id="href-reg-alert" class="href-alert" style="display:none;"></div>
+            <div class="href-form-row">
+                <div class="href-form-group">
+                    <label class="href-label" for="reg-name">Full Name *</label>
+                    <input class="href-input" type="text" id="reg-name" name="name" required>
+                </div>
+                <div class="href-form-group">
+                    <label class="href-label" for="reg-dob">Date of Birth *</label>
+                    <input class="href-input" type="date" id="reg-dob" name="dob" required>
+                </div>
+            </div>
+            <div class="href-form-row">
+                <div class="href-form-group">
+                    <label class="href-label" for="reg-gender">Gender *</label>
+                    <select class="href-select" id="reg-gender" name="gender" required>
+                        <option value="">Select gender</option>
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="href-form-group">
+                    <label class="href-label" for="reg-contact">Contact (Email/Phone) *</label>
+                    <input class="href-input" type="text" id="reg-contact" name="contact_info" required>
+                </div>
+            </div>
+            <div class="href-form-group">
+                <label class="href-label" for="reg-address">Address *</label>
+                <textarea class="href-textarea" id="reg-address" name="address" rows="2" required></textarea>
+            </div>
+            <div class="href-modal-footer">
+                <button type="button" class="href-btn href-btn-ghost" id="href-cancel-reg">Cancel</button>
+                <button type="submit" class="href-btn href-btn-primary">Register Patient</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+const regModal = document.getElementById('href-reg-modal');
+document.getElementById('href-open-reg-modal').onclick = () => regModal.style.display = 'flex';
+document.getElementById('href-close-reg-modal').onclick = () => regModal.style.display = 'none';
+document.getElementById('href-cancel-reg').onclick = () => regModal.style.display = 'none';
+
+document.getElementById('href-reg-patient-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertDiv = document.getElementById('href-reg-alert');
+    const fd = new FormData(e.target);
+    const body = Object.fromEntries(fd.entries());
+    try {
+        const res = await fetch('/api/patients', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alertDiv.className = 'href-alert href-alert-success';
+            alertDiv.innerHTML = `Patient registered: <strong>${data.patient_unique_id}</strong>`;
+            alertDiv.style.display = 'flex';
+            e.target.reset();
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            alertDiv.className = 'href-alert href-alert-danger';
+            alertDiv.innerHTML = data.error || 'Registration failed.';
+            alertDiv.style.display = 'flex';
+        }
+    } catch(err) {
+        alertDiv.className = 'href-alert href-alert-danger';
+        alertDiv.innerHTML = 'Network error.';
+        alertDiv.style.display = 'flex';
+    }
+});
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

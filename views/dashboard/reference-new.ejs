@@ -1,0 +1,330 @@
+<%- include('../partials/header') %>
+
+<div class="href-app-layout">
+    <%- include('../partials/sidebar', { activePage: 'references' }) %>
+    <main class="href-main-panel">
+        <%- include('../partials/navbar') %>
+        <div class="href-page-content">
+
+        <div class="href-page-header">
+            <div>
+                <a href="/dashboard/references" class="href-back-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                    All Referrals
+                </a>
+                <h1 class="href-page-title href-mt-xs">Create New Referral</h1>
+                <p class="href-page-subtitle">Complete the form below to refer a patient to a specialist department.</p>
+            </div>
+        </div>
+
+        <div id="href-form-alert" class="href-alert" style="display:none;"></div>
+
+        <form id="href-ref-form" class="href-card href-card-form">
+
+            <!-- Step 1: Patient selection -->
+            <div class="href-form-section">
+                <h2 class="href-form-section-title">
+                    <span class="href-step-badge">1</span>
+                    Patient Selection
+                </h2>
+                <div class="href-form-group">
+                    <label class="href-label" for="href-patient-search">Search Patient <span class="href-required">*</span></label>
+                    <div class="href-patient-search-wrap">
+                        <svg class="href-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input
+                            class="href-input href-search-input"
+                            type="search"
+                            id="href-patient-search"
+                            placeholder="Type patient name, ID, or contact…"
+                            autocomplete="off">
+                        <div class="href-patient-dropdown" id="href-patient-dropdown" style="display:none;"></div>
+                    </div>
+                    <input type="hidden" id="patient_id" name="patient_id" value="<%= prefill_patient_id || '' %>" required>
+                </div>
+
+                <!-- Selected patient info card -->
+                <div class="href-selected-patient" id="href-selected-patient" style="display:none;">
+                    <div class="href-selected-patient-inner">
+                        <div>
+                            <span class="href-ref-number" id="sel-pid">—</span>
+                            <strong id="sel-name"> —</strong>
+                        </div>
+                        <div class="href-text-muted href-text-xs">
+                            DOB: <span id="sel-dob">—</span> · Gender: <span id="sel-gender">—</span> · Contact: <span id="sel-contact">—</span>
+                        </div>
+                    </div>
+                    <button type="button" class="href-btn href-btn-xs href-btn-ghost" id="href-clear-patient">Change</button>
+                </div>
+
+                <div class="href-text-muted href-text-sm href-mt-xs">
+                    Patient not registered?
+                    <a href="/dashboard/patients" class="href-link" target="_blank">Register them first →</a>
+                </div>
+            </div>
+
+            <!-- Step 2: Departments -->
+            <div class="href-form-section">
+                <h2 class="href-form-section-title">
+                    <span class="href-step-badge">2</span>
+                    Department Routing
+                </h2>
+                <div class="href-form-row">
+                    <div class="href-form-group">
+                        <label class="href-label" for="source_department_id">Source Department <span class="href-required">*</span></label>
+                        <select class="href-select" id="source_department_id" name="source_department_id" required>
+                            <option value="">Select source department…</option>
+                            <% departments.forEach(d => { %>
+                            <option value="<%= d.id %>"
+                                <%= (user.department_id && user.department_id === d.id) ? 'selected' : '' %>>
+                                <%= d.name %>
+                            </option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="href-form-group">
+                        <label class="href-label" for="destination_department_id">Destination Department <span class="href-required">*</span></label>
+                        <select class="href-select" id="destination_department_id" name="destination_department_id" required>
+                            <option value="">Select destination department…</option>
+                            <% departments.forEach(d => { %>
+                            <option value="<%= d.id %>"><%= d.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                </div>
+                <div class="href-form-group">
+                    <label class="href-label" for="priority">Priority Level <span class="href-required">*</span></label>
+                    <div class="href-priority-selector">
+                        <label class="href-priority-opt">
+                            <input type="radio" name="priority" value="Routine" checked>
+                            <span class="href-priority-badge href-priority-routine href-priority-opt-pill">Routine</span>
+                        </label>
+                        <label class="href-priority-opt">
+                            <input type="radio" name="priority" value="Urgent">
+                            <span class="href-priority-badge href-priority-urgent href-priority-opt-pill">Urgent</span>
+                        </label>
+                        <label class="href-priority-opt">
+                            <input type="radio" name="priority" value="Emergency">
+                            <span class="href-priority-badge href-priority-emergency href-priority-opt-pill">Emergency</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Clinical notes -->
+            <div class="href-form-section">
+                <h2 class="href-form-section-title">
+                    <span class="href-step-badge">3</span>
+                    Clinical Information
+                </h2>
+                <div class="href-form-group">
+                    <label class="href-label" for="reason">Reason for Referral <span class="href-required">*</span></label>
+                    <textarea
+                        class="href-textarea"
+                        id="reason"
+                        name="reason"
+                        rows="4"
+                        required
+                        placeholder="Describe the clinical reason, symptoms, and why this referral is needed…"></textarea>
+                </div>
+                <div class="href-form-group">
+                    <label class="href-label" for="notes">Additional Notes <span class="href-hint-label">(optional)</span></label>
+                    <textarea
+                        class="href-textarea"
+                        id="notes"
+                        name="notes"
+                        rows="3"
+                        placeholder="Any relevant history, current medications, allergies, or instructions for the specialist…"></textarea>
+                </div>
+            </div>
+
+            <!-- Step 4: Document upload -->
+            <div class="href-form-section">
+                <h2 class="href-form-section-title">
+                    <span class="href-step-badge">4</span>
+                    Supporting Document <span class="href-hint-label">(optional)</span>
+                </h2>
+                <div class="href-form-group">
+                    <label class="href-label" for="ref-document">Attach File</label>
+                    <input class="href-input" type="file" id="ref-document" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx">
+                    <span class="href-hint">PDF, JPG, PNG, WEBP, DOC, DOCX — max 10 MB. Document is uploaded after reference is created.</span>
+                </div>
+            </div>
+
+            <div class="href-form-actions">
+                <a href="/dashboard/references" class="href-btn href-btn-ghost">Cancel</a>
+                <button type="submit" class="href-btn href-btn-primary" id="href-ref-submit">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span id="href-submit-label">Submit Referral</span>
+                    <span id="href-submit-spinner" class="href-spinner" style="display:none;"></span>
+                </button>
+            </div>
+
+        </form>
+
+        </div>
+    </main>
+</div>
+
+<script>
+// ── Patient live search ────────────────────────────────────────────
+const searchInput    = document.getElementById('href-patient-search');
+const dropdown       = document.getElementById('href-patient-dropdown');
+const patientIdField = document.getElementById('patient_id');
+const selectedCard   = document.getElementById('href-selected-patient');
+
+let searchTimeout;
+
+searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    const q = searchInput.value.trim();
+    if (q.length < 2) { dropdown.style.display = 'none'; return; }
+
+    searchTimeout = setTimeout(async () => {
+        try {
+            const res  = await fetch(`/api/patients/search?q=${encodeURIComponent(q)}`);
+            const data = await res.json();
+            if (!data.patients || data.patients.length === 0) {
+                dropdown.innerHTML = '<div class="href-dropdown-empty">No patients found. <a href="/dashboard/patients" target="_blank">Register patient →</a></div>';
+            } else {
+                dropdown.innerHTML = data.patients.map(p => `
+                    <div class="href-dropdown-item" data-id="${p.id}"
+                         data-pid="${p.patient_unique_id}" data-name="${p.name}"
+                         data-dob="${p.dob}" data-gender="${p.gender}" data-contact="${p.contact_info}">
+                        <strong>${p.patient_unique_id}</strong> — ${p.name}
+                        <span class="href-text-muted"> (${p.gender}, ${new Date(p.dob).toLocaleDateString('en-GB')})</span>
+                    </div>`).join('');
+                dropdown.querySelectorAll('.href-dropdown-item').forEach(item => {
+                    item.addEventListener('click', () => selectPatient(item));
+                });
+            }
+            dropdown.style.display = 'block';
+        } catch(e) { dropdown.style.display = 'none'; }
+    }, 300);
+});
+
+function selectPatient(item) {
+    patientIdField.value = item.dataset.id;
+    searchInput.value = `${item.dataset.pid} — ${item.dataset.name}`;
+    dropdown.style.display = 'none';
+    document.getElementById('sel-pid').textContent     = item.dataset.pid;
+    document.getElementById('sel-name').textContent    = ' ' + item.dataset.name;
+    document.getElementById('sel-dob').textContent     = new Date(item.dataset.dob).toLocaleDateString('en-GB');
+    document.getElementById('sel-gender').textContent  = item.dataset.gender;
+    document.getElementById('sel-contact').textContent = item.dataset.contact;
+    selectedCard.style.display = 'flex';
+    searchInput.style.display  = 'none';
+}
+
+document.getElementById('href-clear-patient').addEventListener('click', () => {
+    patientIdField.value = '';
+    searchInput.value = '';
+    selectedCard.style.display = 'none';
+    searchInput.style.display  = 'block';
+    searchInput.focus();
+});
+
+// Pre-fill patient if coming from patients page with ?patient_id
+<% if (prefill_patient_id) { %>
+(async () => {
+    try {
+        const res  = await fetch('/api/patients/<%= prefill_patient_id %>');
+        const data = await res.json();
+        if (data.patient) {
+            const p = data.patient;
+            const fakeItem = { dataset: { id: p.id, pid: p.patient_unique_id, name: p.name, dob: p.dob, gender: p.gender, contact: p.contact_info } };
+            patientIdField.value = p.id;
+            searchInput.value = `${p.patient_unique_id} — ${p.name}`;
+            document.getElementById('sel-pid').textContent    = p.patient_unique_id;
+            document.getElementById('sel-name').textContent   = ' ' + p.name;
+            document.getElementById('sel-dob').textContent    = new Date(p.dob).toLocaleDateString('en-GB');
+            document.getElementById('sel-gender').textContent = p.gender;
+            document.getElementById('sel-contact').textContent = p.contact_info;
+            selectedCard.style.display = 'flex';
+            searchInput.style.display  = 'none';
+        }
+    } catch(e) {}
+})();
+<% } %>
+
+// Close dropdown on outside click
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#href-patient-search') && !e.target.closest('#href-patient-dropdown')) {
+        dropdown.style.display = 'none';
+    }
+});
+
+// ── Form submission ───────────────────────────────────────────────
+document.getElementById('href-ref-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertDiv = document.getElementById('href-form-alert');
+    const btn      = document.getElementById('href-ref-submit');
+    const label    = document.getElementById('href-submit-label');
+    const spinner  = document.getElementById('href-submit-spinner');
+
+    if (!patientIdField.value) {
+        alertDiv.className = 'href-alert href-alert-danger';
+        alertDiv.innerHTML = 'Please select a patient before submitting.';
+        alertDiv.style.display = 'flex'; return;
+    }
+
+    btn.disabled = true; label.style.display = 'none'; spinner.style.display = 'inline-block';
+    alertDiv.style.display = 'none';
+
+    const fd   = new FormData(e.target);
+    const body = {
+        patient_id:               fd.get('patient_id'),
+        source_department_id:     fd.get('source_department_id'),
+        destination_department_id: fd.get('destination_department_id'),
+        priority:                 fd.get('priority'),
+        reason:                   fd.get('reason'),
+        notes:                    fd.get('notes')
+    };
+
+    try {
+        const res  = await fetch('/api/references', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            const referenceId = data.reference_id;
+            const docFile = document.getElementById('ref-document').files[0];
+
+            if (docFile) {
+                const docFd = new FormData();
+                docFd.append('document', docFile);
+                await fetch(`/api/references/${referenceId}/documents`, { method:'POST', body: docFd });
+            }
+
+            window.location.href = `/dashboard/references/${referenceId}?success=Referral+created+successfully.`;
+        } else {
+            alertDiv.className = 'href-alert href-alert-danger';
+            alertDiv.innerHTML = data.error || 'Failed to create referral.';
+            alertDiv.style.display = 'flex';
+            btn.disabled = false; label.style.display = 'inline'; spinner.style.display = 'none';
+        }
+    } catch(err) {
+        alertDiv.className = 'href-alert href-alert-danger';
+        alertDiv.innerHTML = 'Network error. Please try again.';
+        alertDiv.style.display = 'flex';
+        btn.disabled = false; label.style.display = 'inline'; spinner.style.display = 'none';
+    }
+});
+
+// Priority radio styling
+document.querySelectorAll('input[name="priority"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+        document.querySelectorAll('.href-priority-opt-pill').forEach(pill => pill.classList.remove('href-priority-opt-selected'));
+        radio.closest('.href-priority-opt').querySelector('.href-priority-opt-pill').classList.add('href-priority-opt-selected');
+    });
+});
+// Initialize selected state
+document.querySelector('input[name="priority"]:checked')
+    ?.closest('.href-priority-opt')
+    ?.querySelector('.href-priority-opt-pill')
+    ?.classList.add('href-priority-opt-selected');
+</script>
+
+<%- include('../partials/footer') %>
